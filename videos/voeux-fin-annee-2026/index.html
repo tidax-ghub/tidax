@@ -223,7 +223,7 @@
           let amp = 12 - i * 2, tt = at + 0.45, dir = i % 2 ? 1 : -1;
           tl.fromTo(el, { rotation: 0 }, { rotation: dir * amp, duration: 0.45, ease: "sine.out", immediateRender: false }, tt);
           tt += 0.45;
-          while (tt < FREEZE - 1.2) {
+          while (tt + 1.8 <= FREEZE - 0.1) { // le dernier retour au repos finit avant la seconde fixe
             amp *= 0.82; dir *= -1;
             tl.to(el, { rotation: dir * Math.max(amp, 2.5), duration: 0.9, ease: "sine.inOut" }, tt);
             tt += 0.9;
