@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Musique de Noël originale (120 BPM, do majeur) calée sur timing.json :
-célesta, grelots, basse pizzicato, nappe douce, glissando sur l'étoile.
-Sortie : assets/audio/voeux.wav. Tout est synthétisé ici, aucun droit tiers.
+"""Habillage sonore original des vœux (120 BPM, ré majeur), calé sur timing.json :
+souffle d'ouverture, nappe d'accords enrichis, arpège pluck, basse ronde,
+pulsation légère et cloches cristallines. Sortie : assets/audio/voeux.wav.
+Tout est synthétisé ici, aucun droit tiers.
 """
 import json
 import wave
@@ -23,8 +24,12 @@ def midi(m):
     return 440.0 * 2 ** ((m - 69) / 12)
 
 
-def lp(x, fc):
-    return sosfilt(butter(2, fc, "low", fs=SR, output="sos"), x)
+def lp(x, fc, order=2):
+    return sosfilt(butter(order, fc, "low", fs=SR, output="sos"), x)
+
+
+def hp(x, fc, order=2):
+    return sosfilt(butter(order, fc, "high", fs=SR, output="sos"), x)
 
 
 def bp(x, lo, hi):
@@ -41,103 +46,116 @@ def place(buf, x, at, gain=1.0, pan=0.0):
     buf[1, i:i + n] += x[:n] * gain * r * 1.414
 
 
-def celesta(m, dur=1.2):
-    f = midi(m)
+def saw(f, dur, detune=(0.0,), harm=24):
     t = np.arange(int(dur * SR)) / SR
-    x = (np.sin(2 * np.pi * f * t) * np.exp(-t * 3.2)
-         + 0.35 * np.sin(2 * np.pi * 2 * f * t) * np.exp(-t * 6)
-         + 0.18 * np.sin(2 * np.pi * 3.01 * f * t) * np.exp(-t * 9)
-         + 0.10 * np.sin(2 * np.pi * 4.2 * f * t) * np.exp(-t * 14))
-    x *= np.clip(t / 0.003, 0, 1)
-    return x
+    out = np.zeros_like(t)
+    for d in detune:
+        ff = f * 2 ** (d / 1200)
+        ph = rng.uniform(0, 6.28)
+        for k in range(1, int(min(harm, (SR / 2.2) / ff)) + 1):
+            out += np.sin(2 * np.pi * k * ff * t + k * ph) / k
+    return out / (len(detune) * 1.6)
 
 
-def bell(f, dur=2.0):
+def pad(ms, dur, cutoff=1500):
+    x = sum(saw(midi(m), dur, (-8, 0, 8), 16) for m in ms) / len(ms)
+    t = np.arange(len(x)) / SR
+    return lp(x, cutoff) * np.clip(t / 0.8, 0, 1) * np.clip((dur - t) / 0.7, 0, 1)
+
+
+def pluck(m, dur=0.4):
+    x = lp(saw(midi(m), dur, (-5, 5), 20), 2600)
+    t = np.arange(len(x)) / SR
+    return x * np.exp(-t * 9) * np.clip(t / 0.003, 0, 1)
+
+
+def sub(m, dur):
+    t = np.arange(int(dur * SR)) / SR
+    return np.sin(2 * np.pi * midi(m) * t) * np.clip(t / 0.05, 0, 1) * np.clip((dur - t) / 0.3, 0, 1)
+
+
+def bell(f, dur=2.2):
     t = np.arange(int(dur * SR)) / SR
     return 0.5 * sum(a * np.sin(2 * np.pi * f * r * t) * np.exp(-t * d) for r, a, d in
-                     ((1, 1, 2.2), (2.76, 0.45, 4), (5.4, 0.22, 7), (0.5, 0.3, 1.8)))
+                     ((1, 1, 2.0), (2.76, 0.4, 3.6), (5.4, 0.18, 6), (0.5, 0.25, 1.6)))
 
 
-def jingle(seed):
-    """Un coup de grelots : grappe de petits partiels métalliques + souffle aigu."""
-    r = np.random.default_rng(seed)
-    n = int(0.22 * SR)
+def kick():
+    n = int(0.35 * SR)
     t = np.arange(n) / SR
-    x = np.zeros(n)
-    for _ in range(7):
-        f = r.uniform(4200, 9800)
-        d = r.uniform(18, 40)
-        off = r.uniform(0, 0.025)
-        x += np.sin(2 * np.pi * f * (t - off)) * np.exp(-np.clip(t - off, 0, None) * d) * (t >= off)
-    x += bp(r.uniform(-1, 1, n), 6000, 12000) * np.exp(-t * 30) * 1.5
-    return x * 0.25
+    f = 48 + 70 * np.exp(-t * 30)
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 9)
 
 
-def pizz(m, dur=0.6):
-    f = midi(m)
+def shaker():
+    n = int(0.08 * SR)
+    t = np.arange(n) / SR
+    return hp(rng.uniform(-1, 1, n), 7000, 4) * np.exp(-t * 55)
+
+
+def whoosh(dur, lo=200, hi=7000):
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    noise = rng.uniform(-1, 1, n)
+    out = np.zeros(n)
+    for c in range(30):
+        a, b = c * n // 30, (c + 1) * n // 30
+        fc = lo * (hi / lo) ** (c / 30)
+        out[a:b] = bp(noise[max(0, a - 1500):b], fc * 0.6, min(fc * 1.6, 20000))[-(b - a):]
+    return out * np.sin(np.pi * t / dur) ** 2 * 2.0
+
+
+def boom(dur=1.6):
     t = np.arange(int(dur * SR)) / SR
-    x = np.sin(2 * np.pi * f * t) + 0.4 * np.sin(2 * np.pi * 2 * f * t) * np.exp(-t * 8)
-    return lp(x * np.exp(-t * 6) * np.clip(t / 0.004, 0, 1), 1800)
-
-
-def pad(ms, dur):
-    t = np.arange(int(dur * SR)) / SR
-    x = np.zeros_like(t)
-    for m in ms:
-        f = midi(m)
-        for d in (-7, 0, 7):
-            ff = f * 2 ** (d / 1200)
-            for k in range(1, 9):
-                x += np.sin(2 * np.pi * k * ff * t + rng.uniform(0, 6.28)) / k
-    x = lp(x / (len(ms) * 3), 1300)
-    return x * np.clip(t / 0.5, 0, 1) * np.clip((dur - t) / 0.6, 0, 1)
+    f = 36 + 40 * np.exp(-t * 10)
+    return np.tanh(np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 2.6) * 1.5)
 
 
 mix = np.zeros((2, N))
-# progression : do – la mineur – fa – sol, une mesure (2 s) chacun, puis do final
-CHORDS = [([60, 64, 67], 36), ([57, 60, 64], 45), ([53, 57, 60], 41), ([55, 59, 62], 43)]
+# accords : Dmaj7 – Bm9 – Gmaj7 – A6/9, une mesure (2 s) chacun, puis Dmaj9 final
+CHORDS = [([62, 66, 69, 73], 38), ([59, 62, 66, 69, 73], 35), ([55, 59, 62, 66], 31), ([57, 61, 64, 66, 71], 33)]
 for i, (ch, root) in enumerate(CHORDS):
     t0 = i * 4 * BEAT
-    place(mix, pad(ch, 2.3), t0, 0.07)
-    for b in range(4):
-        place(mix, pizz(root if b % 2 == 0 else root + 7), t0 + b * BEAT, 0.28)
-
-# mélodie originale au célesta : (temps, note, durée en temps)
-MELODY = [
-    (0, 79, 1), (1, 76, .5), (1.5, 79, .5), (2, 84, 1), (3, 83, .5), (3.5, 81, .5),
-    (4, 79, 1), (5, 76, .5), (5.5, 77, .5), (6, 79, 1.5), (7.5, 76, .5),
-    (8, 77, 1), (9, 81, .5), (9.5, 84, .5), (10, 86, 1), (11, 84, .5), (11.5, 81, .5),
-    (12, 79, .5), (12.5, 81, .5), (13, 83, .5), (13.5, 86, .5), (14, 88, 1), (15, 86, 1),
-]
-for b, m, d in MELODY:
-    place(mix, celesta(m, 1.0 + d), b * BEAT, 0.22, 0.15)
-    place(mix, celesta(m - 12, 0.8), b * BEAT, 0.06, -0.2)
-
-# grelots en croches, accent sur les temps
-for k in range(int(8.0 / (BEAT / 2))):
-    at = k * BEAT / 2
-    g = (0.55 if k % 2 == 0 else 0.32) * min(1, 0.4 + at / 1.0)
-    place(mix, jingle(k), at, g, 0.35 if k % 2 else -0.35)
-
-# glissando sur l'apparition de l'étoile, petite cloche sur le texte et le logo
-for i, m in enumerate([72, 76, 79, 84, 88, 91, 96, 100]):
-    place(mix, celesta(m, 0.9), T["star"] + i * 0.035, 0.12, -0.6 + i * 0.15)
-place(mix, bell(1567.98, 1.8), T["line1"], 0.07, 0.3)
-place(mix, bell(2093.0, 1.8), T["logo"] + 0.5, 0.06, -0.3)
-
-# accord final de do qui résonne, grelots secoués, puis silence avant la dernière image
+    place(mix, pad(ch, 2.4, 1200 + 300 * i), t0, 0.16 if i else 0.10)
+    if t0 + 0.0 >= T["line1"] - 1.0:
+        place(mix, sub(root + 12, 2.0), t0, 0.22)
+# arpège pluck en croches à partir du texte, avec écho
+arp = np.zeros((2, N))
+for k in range(int((16 * BEAT - T["line1"]) / (BEAT / 2))):
+    at = T["line1"] + k * BEAT / 2
+    ch, _ = CHORDS[min(3, int(at // 2))]
+    notes = [n + 12 for n in ch]
+    m = notes[(k * 2 + (k // 4)) % len(notes)]
+    place(arp, pluck(m), at, 0.10 if k % 2 else 0.13, 0.4 if k % 2 else -0.4)
+d = int(0.375 * SR)
+arp[:, d:] += 0.35 * arp[::-1, :-d]  # écho ping-pong
+mix += arp
+# pulsation légère : kick feutré sur les temps 1 et 3, shaker en contretemps
+for b in range(int(T["line1"] / BEAT), 16):
+    at = b * BEAT
+    if b % 2 == 0:
+        place(mix, kick(), at, 0.35)
+    place(mix, shaker(), at + BEAT / 2, 0.06, 0.3)
+# ouverture : souffle des volets, impact doux à l'arrivée du titre
+place(mix, whoosh(0.9), T["wipe"] - 0.05, 0.2)
+place(mix, boom(), T["line1"], 0.32)
+# cloches cristallines : pointes du flocon, « fêtes », logo
+for i, m in enumerate([86, 90, 93, 98, 102, 105]):
+    place(mix, bell(midi(m), 1.6), T["flake"] + 1.2 + i * 0.07, 0.05, -0.5 + i * 0.2)
+place(mix, bell(midi(93), 2.0), T["line2"], 0.07, 0.3)
+place(mix, bell(midi(98), 2.2), T["logo"] + 0.5, 0.07, -0.3)
+# accord final qui s'éteint avant la dernière image
 FIN = 16 * BEAT
-place(mix, pad([48, 60, 64, 67, 72], END - FIN), FIN, 0.08)
-place(mix, pizz(36, 1.5), FIN, 0.35)
-for i, m in enumerate([72, 76, 79, 84, 88]):
-    place(mix, celesta(m, 2.2), FIN + i * 0.06, 0.16, -0.4 + i * 0.2)
-place(mix, bell(1046.5, 2.0), FIN, 0.12)
-for k in range(6):
-    place(mix, jingle(500 + k), FIN + k * 0.05, 0.4 * (1 - k / 7), 0.2 if k % 2 else -0.2)
+place(mix, pad([50, 62, 66, 69, 73, 76], END - FIN, 1600), FIN, 0.17)
+place(mix, sub(50, END - FIN), FIN, 0.25)
+place(mix, kick(), FIN, 0.3)
+for i, m in enumerate([74, 78, 81, 85, 88]):
+    place(mix, pluck(m, 1.2), FIN + i * 0.08, 0.09, -0.4 + i * 0.2)
+place(mix, bell(midi(86), 2.0), FIN + 0.1, 0.06)
 
 t = np.arange(N) / SR
 mix *= np.clip((END - 0.35 - t) / 1.4, 0, 1)
-mix = np.tanh(mix * 1.2)
+mix = np.tanh(mix * 1.15)
 mix *= 0.85 / np.max(np.abs(mix))
 
 out = HERE / "assets/audio/voeux.wav"

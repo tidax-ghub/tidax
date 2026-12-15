@@ -1,11 +1,10 @@
 {
- "garland": 0.1,
- "tree": 0.5,
- "star": 1.5,
- "baubles": 0.75,
- "line1": 2.0,
- "line2": 2.5,
- "line3": 3.0,
- "logo": 3.5,
+ "wipe": 0.1,
+ "flake": 0.8,
+ "line1": 1.0,
+ "line2": 1.5,
+ "line3": 2.0,
+ "line4": 2.5,
+ "logo": 3.0,
  "end": 10.0
 }

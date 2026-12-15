@@ -11,14 +11,13 @@ HERE = Path(__file__).resolve().parent
 
 # Découpage (secondes), calé sur un tempo de 120 BPM (temps = 0,5 s).
 T = {
-    "garland": 0.1,
-    "tree": 0.5,  # 4 étages, un par demi-temps
-    "star": 1.5,
-    "baubles": 0.75,
-    "line1": 2.0,
-    "line2": 2.5,
-    "line3": 3.0,
-    "logo": 3.5,
+    "wipe": 0.1,  # volets jaune / orange / bleu d'ouverture
+    "flake": 0.8,  # le flocon géométrique se dessine
+    "line1": 1.0,  # « Excellentes »
+    "line2": 1.5,  # « fêtes »
+    "line3": 2.0,  # « de fin d'année »
+    "line4": 2.5,  # « à toutes et à tous ! »
+    "logo": 3.0,
     "end": 10.0,  # la dernière seconde reste fixe (raccord montage)
 }
 

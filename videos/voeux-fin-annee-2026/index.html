@@ -9,9 +9,7 @@
     <style>
       @font-face { font-family: "Poppins"; font-weight: 400; src: url("assets/fonts/poppins-latin-400-normal.woff2") format("woff2"); }
       @font-face { font-family: "Poppins"; font-weight: 600; src: url("assets/fonts/poppins-latin-600-normal.woff2") format("woff2"); }
-      @font-face { font-family: "Poppins"; font-weight: 700; src: url("assets/fonts/poppins-latin-700-normal.woff2") format("woff2"); }
       @font-face { font-family: "Poppins"; font-weight: 800; src: url("assets/fonts/poppins-latin-800-normal.woff2") format("woff2"); }
-      @font-face { font-family: "Poppins"; font-weight: 900; src: url("assets/fonts/poppins-latin-900-normal.woff2") format("woff2"); }
       :root { --blue: #3761ad; --blue-deep: #24477f; --blue-ink: #1b3766; --yellow: #e2de3e; --orange: #ea653d; --white: #ffffff; }
       * { margin: 0; padding: 0; box-sizing: border-box; }
       html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--blue); }
@@ -19,55 +17,53 @@
       .w { display: inline-block; white-space: nowrap; }
       .ch { display: inline-block; }
 
+      /* fond : bleu Médicis en profondeur, trame de points */
       #bg { position: absolute; inset: 0; }
-      .bg-base { position: absolute; inset: 0; background: radial-gradient(110% 90% at 70% 35%, #4a78c8 0%, var(--blue) 50%, #284c8a 100%); }
-      .bg-dots { position: absolute; inset: 0; opacity: 0.10; background-image: radial-gradient(circle, #fff 2.2px, transparent 2.6px); background-size: 48px 48px; }
-      canvas.layer { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
-      #sparkle { position: absolute; left: 1240px; top: 0; width: 680px; height: 820px; } /* zone du sapin uniquement */
+      .bg-base { position: absolute; inset: 0; background: radial-gradient(90% 100% at 78% 48%, #4677c8 0%, var(--blue) 42%, #22457f 100%); }
+      .bg-dots { position: absolute; inset: 0; opacity: 0.09; background-image: radial-gradient(circle, #fff 2px, transparent 2.4px); background-size: 48px 48px; }
+      #snow { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
 
-      #scene { position: absolute; inset: 0; }
-      /* guirlande */
-      #garland { position: absolute; left: 0; top: 0; width: 1920px; height: 260px; overflow: visible; }
-      .bulb { position: absolute; width: 26px; height: 34px; margin: -6px 0 0 -13px; transform-origin: 50% 0; }
-      .bulb i { position: absolute; left: 0; top: 10px; width: 26px; height: 24px; border-radius: 50% 50% 50% 50% / 45% 45% 55% 55%; }
-      .bulb b { position: absolute; left: 8px; top: 0; width: 10px; height: 12px; border-radius: 2px; background: var(--blue-ink); }
-      .bulb .glow { position: absolute; left: -22px; top: -12px; width: 70px; height: 70px; border-radius: 50%; }
+      #scene { position: absolute; inset: 0; transform-origin: 40% 50%; }
 
-      /* boules suspendues */
-      .bauble { position: absolute; top: 0; width: 120px; transform-origin: 50% 0; }
-      .bauble .string { position: absolute; left: 59px; top: 0; width: 2px; background: rgba(255,255,255,0.7); }
-      .bauble .cap { position: absolute; left: 47px; width: 26px; height: 18px; border-radius: 4px; background: var(--blue-ink); }
-      .bauble .ball { position: absolute; left: 10px; width: 100px; height: 100px; border-radius: 50%; overflow: hidden; }
-      .bauble .ball::after { content: ""; position: absolute; left: 18px; top: 14px; width: 30px; height: 20px; border-radius: 50%; background: rgba(255,255,255,0.55); transform: rotate(-30deg); }
-      .bauble .band { position: absolute; left: 0; top: 42px; width: 100%; height: 16px; }
+      /* flocon géométrique en fil fin */
+      #flake { position: absolute; left: 1070px; top: 180px; width: 720px; height: 720px; overflow: visible; }
+      #flake .arm line, #flake .arm polyline, #flake .core { fill: none; stroke: #e2de3e; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+      #flake .ring { fill: none; stroke: rgba(255,255,255,0.35); stroke-width: 2; }
+      #flake .ring2 { fill: none; stroke: rgba(255,255,255,0.18); stroke-width: 2; stroke-dasharray: 3 14; }
+      #flake .tip { fill: #ea653d; }
+      #halo { position: absolute; left: 1110px; top: 220px; width: 640px; height: 640px; border-radius: 50%;
+        background: radial-gradient(circle, rgba(226,222,62,0.20) 0%, rgba(226,222,62,0.06) 40%, rgba(226,222,62,0) 68%); }
 
-      /* sapin géométrique */
-      #tree { position: absolute; left: 1220px; top: 180px; width: 520px; height: 760px; }
-      .tier { position: absolute; left: 50%; transform-origin: 50% 100%; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
-      .tier .deco { position: absolute; border-radius: 50%; }
-      #trunk { position: absolute; left: 225px; top: 700px; width: 70px; height: 70px; background: var(--blue-ink); border-radius: 6px; transform-origin: 50% 100%; }
-      #star { position: absolute; left: 190px; top: -40px; width: 140px; height: 140px; transform-origin: 50% 50%; }
-      #rays { position: absolute; left: 50px; top: -180px; width: 420px; height: 420px; border-radius: 50%;
-        background: repeating-conic-gradient(rgba(226,222,62,0.32) 0deg 8deg, rgba(226,222,62,0) 8deg 22deg);
-        -webkit-mask-image: radial-gradient(circle, #000 15%, transparent 68%); mask-image: radial-gradient(circle, #000 15%, transparent 68%); }
-
-      /* neige au sol */
-      #hills { position: absolute; left: -20px; bottom: -10px; width: 1960px; height: 220px; }
-
-      /* texte */
-      .copy { position: absolute; left: 150px; top: 285px; width: 1100px; }
-      .l1, .l2 { display: block; font-weight: 800; font-size: 112px; line-height: 1.04; letter-spacing: -0.025em; }
-      .l2 { color: var(--yellow); }
-      .l3 { display: block; font-weight: 700; font-size: 70px; line-height: 1.1; margin-top: 18px; letter-spacing: -0.01em; }
-      .rule { display: block; width: 300px; height: 12px; background: var(--orange); margin-top: 34px; transform-origin: 0 50%; }
+      /* typographie */
+      .copy { position: absolute; left: 150px; top: 228px; width: 1100px; }
+      .mask { display: block; overflow: hidden; padding-bottom: 0.06em; }
+      .mask > span { display: block; }
+      .h-a, .h-b { font-weight: 800; font-size: 150px; line-height: 0.98; letter-spacing: -0.035em; }
+      .h-b { color: var(--yellow); }
+      .h-b i { display: inline-block; width: 30px; height: 30px; border-radius: 50%; background: var(--orange); margin-left: 8px; vertical-align: 0; }
+      .h-c { display: block; font-weight: 400; font-size: 92px; line-height: 1.1; letter-spacing: -0.02em; margin-top: 14px; }
+      .h-d { display: flex; align-items: center; gap: 26px; margin-top: 30px; font-weight: 600; font-size: 50px; letter-spacing: 0.01em; }
+      .h-d .bar { display: block; width: 70px; height: 8px; background: var(--orange); transform-origin: 0 50%; flex: none; }
       .logo { display: block; overflow: visible; }
-      .logo-main { position: absolute; left: 150px; top: 790px; width: 320px; height: 118px; }
+      .logo-main { position: absolute; left: 150px; top: 822px; width: 300px; height: 110px; }
 
-      .corner { position: absolute; width: 34px; height: 34px; border-color: rgba(255,255,255,0.7); border-style: solid; border-width: 0; z-index: 30; }
+      /* volets d'ouverture */
+      #fx { position: absolute; inset: 0; z-index: 50; pointer-events: none; }
+      .slab { position: absolute; top: -120px; height: 1320px; left: -200px; }
+      .slab-y { width: 2500px; background: var(--yellow); }
+      .slab-o { width: 2400px; background: var(--orange); }
+      .slab-b { width: 2300px; background: var(--blue-deep); }
+
+      /* cadre façon bande démo */
+      #hud { position: absolute; inset: 0; z-index: 40; pointer-events: none; }
+      .corner { position: absolute; width: 34px; height: 34px; border-color: rgba(255,255,255,0.75); border-style: solid; border-width: 0; }
       .c-tl { left: 96px; top: 54px; border-left-width: 3px; border-top-width: 3px; }
       .c-tr { right: 96px; top: 54px; border-right-width: 3px; border-top-width: 3px; }
       .c-bl { left: 96px; bottom: 54px; border-left-width: 3px; border-bottom-width: 3px; }
       .c-br { right: 96px; bottom: 54px; border-right-width: 3px; border-bottom-width: 3px; }
+      .hud-t { position: absolute; top: 62px; font-size: 17px; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; opacity: 0.85; }
+      .hud-tl { left: 146px; } .hud-tr { right: 146px; }
+      .hud-tl i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--orange); margin-right: 12px; vertical-align: 1px; }
     </style>
   </head>
   <body>
@@ -75,61 +71,47 @@
       <div id="bg" class="clip" data-start="0" data-duration="10.0" data-track-index="0">
         <div class="bg-base"></div>
         <div class="bg-dots"></div>
-        <canvas id="snow-back" class="layer" width="1920" height="1080" data-layout-ignore aria-hidden="true"></canvas>
-        <canvas id="snow-front" class="layer" width="1920" height="1080" data-layout-ignore aria-hidden="true"></canvas>
+        <canvas id="snow" width="1920" height="1080" data-layout-ignore aria-hidden="true"></canvas>
       </div>
 
       <div id="scene" class="clip" data-start="0" data-duration="10.0" data-track-index="1">
-        <svg id="hills" viewBox="0 0 1960 220" preserveAspectRatio="none" aria-hidden="true">
-          <path id="hill-back" d="M0 120 C 300 40, 620 60, 900 110 S 1500 30, 1960 90 L1960 220 L0 220 Z" fill="#dfe8f6"/>
-          <path id="hill-front" d="M0 170 C 380 100, 760 130, 1100 160 S 1700 110, 1960 150 L1960 220 L0 220 Z" fill="#ffffff"/>
-        </svg>
-
-        <div id="tree" aria-hidden="true">
-          <div id="rays"></div>
-          <div id="trunk"></div>
-          <div class="tier" id="tier-0"></div>
-          <div class="tier" id="tier-1"></div>
-          <div class="tier" id="tier-2"></div>
-          <div class="tier" id="tier-3"></div>
-          <svg id="star" viewBox="0 0 100 100">
-            <polygon points="50,4 62,36 96,37 69,58 79,92 50,72 21,92 31,58 4,37 38,36" fill="#e2de3e" stroke="#ea653d" stroke-width="4" stroke-linejoin="round"/>
-          </svg>
-        </div>
-
-        <div id="baubles"></div>
-        <svg id="garland" viewBox="0 0 1920 260" aria-hidden="true">
-          <path id="g-wire" d="M -20 40 C 300 190, 560 170, 820 70 S 1320 -10, 1560 120 S 1880 120, 1960 50" fill="none" stroke="#1b3766" stroke-width="5" stroke-linecap="round"/>
-        </svg>
-        <div id="bulbs"></div>
-
+        <div id="halo"></div>
+        <svg id="flake" viewBox="-280 -280 560 560" aria-hidden="true"></svg>
         <div class="copy">
-          <span class="l1" id="l1">Excellentes fêtes</span>
-          <span class="l2" id="l2">de fin d’année</span>
-          <span class="l3" id="l3">à toutes et à tous !</span>
-          <span class="rule" id="rule"></span>
+          <span class="mask"><span class="h-a" id="h-a">Excellentes</span></span>
+          <span class="mask"><span class="h-b" id="h-b">fêtes<i aria-hidden="true"></i></span></span>
+          <span class="h-c" id="h-c">de fin d’année</span>
+          <div class="h-d"><span class="bar" id="h-bar"></span><span id="h-d">à toutes et à tous !</span></div>
         </div>
         <svg class="logo logo-main" viewBox="0 0 452.23 166.12" aria-label="Médicis Immobilier Neuf"><path class="lg-l" fill="#fff" d="M5.97,39.22h13.82s1.8,10.22,1.8,10.22c3.59-6.49,11.33-11.88,20.86-11.88,8.43,0,15.61,3.32,19.9,11.88,4.97-7.74,12.85-11.88,21.69-11.88,14.78,0,24.87,9.53,24.87,27.77v42.97s-16.17,0-16.17,0v-41.17c0-10.22-4.7-15.06-11.74-15.06-8.43,0-15.47,7.46-15.47,22.94v33.3s-16.17,0-16.17,0v-41.17c0-10.22-4.7-15.06-11.74-15.06-8.29,0-15.47,7.46-15.47,23.63v32.61s-16.17,0-16.17,0V39.22Z"/><path class="lg-l" fill="#fff" d="M151.72,109.96c-21.28,0-34.68-15.2-34.68-36.06,0-21.28,13.95-36.34,34.54-36.34,22.38,0,33.99,15.89,33.99,34.26,0,1.93-.14,4.42-.55,6.22h-52.09c1.66,12.43,9.53,17.68,19.76,17.68,8.7,0,13.95-4.28,17.13-10.36l13.4,6.22c-5.11,10.92-15.75,18.38-31.5,18.38ZM133.21,66.58h36.06c-1.24-10.09-8.43-15.61-17.68-15.61-8.57,0-16.3,4.56-18.38,15.61Z"/><path class="lg-l" fill="#fff" d="M223.22,109.96c-18.65,0-33.3-14.78-33.3-36.2s15.61-36.2,33.85-36.2c10.5,0,18.1,5.11,21.55,10.22V9.52s16.17,0,16.17,0v98.79s-13.82,0-13.82,0l-1.8-9.4c-3.73,5.8-12.3,11.05-22.66,11.05ZM206.23,73.76c0,12.71,8.57,21.83,20.17,21.83,11.47,0,19.9-8.84,19.9-21.83,0-12.99-8.43-21.83-19.9-21.83s-20.17,9.12-20.17,21.83Z"/><path class="lg-l" fill="#fff" d="M274.29,39.22h16.17s0,69.08,0,69.08h-16.17s0-69.08,0-69.08Z"/><path class="lg-l" fill="#fff" d="M298.75,73.76c0-20.72,14.92-36.2,35.51-36.2,14.78,0,25.7,7.32,30.95,19.48l-14.51,6.08c-3.18-6.91-8.29-11.19-16.86-11.19-11.05,0-18.65,8.98-18.65,21.83,0,12.71,7.74,21.83,19.07,21.83,8.43,0,13.68-4.56,16.58-11.05l14.65,6.22c-4.84,11.05-15.89,19.2-31.5,19.2-20.59,0-35.23-15.47-35.23-36.2Z"/><path class="lg-l" fill="#fff" d="M372.19,39.22h16.17s0,69.08,0,69.08h-16.17s0-69.08,0-69.08Z"/><path class="lg-l" fill="#fff" d="M394.27,91.73l12.43-5.66c2.76,6.91,7.6,10.64,14.23,10.64,6.91,0,10.5-3.73,10.5-8.15,0-4.14-2.49-7.18-9.95-9.95l-8.7-3.32c-9.12-3.45-13.82-10.36-13.82-19.2,0-10.64,9.12-18.51,21.69-18.51,10.36,0,17.27,4.7,21.28,12.71l-12.02,7.05c-1.93-4.56-5.11-7.05-9.12-7.05-4.01,0-6.91,2.49-6.91,6.08,0,3.32,2.07,5.39,6.63,7.18l9.4,3.59c10.36,3.87,16.44,10.5,16.44,21.42,0,12.16-10.22,21.42-25.7,21.42-13.82,0-22.52-7.46-26.39-18.24Z"/><rect class="lg-dot" fill="#fff" x="272.73" y="9.25" width="19.15" height="18.09" rx="9.04" ry="9.04"/><rect class="lg-dot" fill="#fff" x="370.63" y="9.25" width="19.15" height="18.09" rx="9.04" ry="9.04"/><path class="lg-sw" fill="#ea653d" d="M175.98,16.37l-6.88-11.85c-17.49,10.16-38.74,12.84-43.54,13.33v13.76c1.16-.08,27.89-2.16,50.42-15.24Z"/><path class="lg-s" fill="#fff" d="M49.37,137.61h2.64v23.06h-2.64v-23.06Z"/><path class="lg-s" fill="#fff" d="M62.41,137.61h3.88s7.32,13.54,7.32,13.54h.64s7.32-13.54,7.32-13.54h4.01v23.06h-2.61v-18.05s-.63,0-.63,0l-6.89,13.34h-2.91s-6.85-13.34-6.85-13.34h-.64s0,18.05,0,18.05h-2.64v-23.06Z"/><path class="lg-s" fill="#fff" d="M96.06,137.61h3.88s7.32,13.54,7.32,13.54h.64s7.32-13.54,7.32-13.54h4.01v23.06h-2.61v-18.05s-.63,0-.63,0l-6.89,13.34h-2.91s-6.85-13.34-6.85-13.34h-.64s0,18.05,0,18.05h-2.64v-23.06Z"/><path class="lg-s" fill="#fff" d="M128.43,149.14c0-6.79,5.21-11.93,12.07-11.93s12.07,5.15,12.07,11.93c0,6.78-5.18,11.93-12.07,11.93s-12.07-5.15-12.07-11.93ZM149.85,149.14c0-4.98-4.04-8.72-9.36-8.72s-9.36,3.74-9.36,8.72c0,4.98,4.04,8.72,9.36,8.72,5.31,0,9.36-3.74,9.36-8.72Z"/><path class="lg-s" fill="#fff" d="M180.35,154.46c0,3.58-2.81,6.22-6.52,6.22h-12.07s0-23.06,0-23.06h11.66c3.41,0,6.02,2.44,6.02,5.78,0,2.27-1.27,4.21-3.24,5.11,2.51.87,4.14,3.21,4.14,5.95ZM164.41,140.75v6.58s8.49,0,8.49,0c2.17,0,3.88-1.37,3.88-3.34,0-1.91-1.6-3.24-3.88-3.24h-8.49ZM177.64,153.86c0-2.21-1.8-3.74-4.31-3.74h-8.92s0,7.42,0,7.42h8.92c2.51,0,4.31-1.5,4.31-3.68Z"/><path class="lg-s" fill="#fff" d="M189.5,137.61h2.64v23.06h-2.64v-23.06Z"/><path class="lg-s" fill="#fff" d="M217.14,157.53v3.14h-14.61s0-23.06,0-23.06h2.64v19.92s11.97,0,11.97,0Z"/><path class="lg-s" fill="#fff" d="M225.3,137.61h2.64v23.06h-2.64v-23.06Z"/><path class="lg-s" fill="#fff" d="M254.62,157.53v3.14h-16.28s0-23.06,0-23.06h16.11v3.14h-13.47s0,6.78,0,6.78h12.37v3.08h-12.37s0,6.92,0,6.92h13.64Z"/><path class="lg-s" fill="#fff" d="M272.62,152.49h-6.32s0,8.19,0,8.19h-2.64v-23.06s10.36,0,10.36,0c4.31,0,7.55,3.21,7.55,7.42,0,3.68-2.41,6.55-5.85,7.29l6.08,8.36h-3.21s-5.98-8.19-5.98-8.19ZM266.3,149.34h7.65c2.91,0,4.91-1.77,4.91-4.31,0-2.51-2.01-4.28-4.91-4.28h-7.65s0,8.59,0,8.59Z"/><path class="lg-s" fill="#fff" d="M304.27,137.61h3.11s13.07,17.92,13.07,17.92h.47s0-17.92,0-17.92h2.61v23.06h-3.08s-13.07-17.92-13.07-17.92h-.47s0,17.92,0,17.92h-2.64v-23.06Z"/><path class="lg-s" fill="#fff" d="M350.28,157.53v3.14h-16.28s0-23.06,0-23.06h16.11v3.14h-13.47s0,6.78,0,6.78h12.37v3.08h-12.37s0,6.92,0,6.92h13.64Z"/><path class="lg-s" fill="#fff" d="M358.66,151.85v-14.24h2.61v14.17c0,3.48,2.91,6.08,6.75,6.08,3.88,0,6.79-2.61,6.79-6.08v-14.17h2.61v14.24c0,5.25-4.04,9.22-9.39,9.22-5.31,0-9.36-3.98-9.36-9.22Z"/><path class="lg-s" fill="#fff" d="M390.19,140.75v6.95s11.26,0,11.26,0v3.14h-11.26s0,9.83,0,9.83h-2.64v-23.06s15.28,0,15.28,0v3.14h-12.63Z"/></svg>
       </div>
 
-      <div id="fx" class="clip" data-start="0" data-duration="10.0" data-track-index="2">
-        <canvas id="sparkle" width="680" height="820" data-layout-ignore aria-hidden="true"></canvas>
+      <div id="hud" class="clip" data-start="0" data-duration="10.0" data-track-index="2">
         <div class="corner c-tl"></div><div class="corner c-tr"></div><div class="corner c-bl"></div><div class="corner c-br"></div>
+        <div class="hud-t hud-tl" id="hud-tl"><i></i>Médicis Immobilier Neuf · Vœux</div>
+        <div class="hud-t hud-tr" id="hud-tr">Décembre 2026</div>
       </div>
 
-      <audio id="music" src="assets/audio/voeux.wav" data-start="0" data-duration="10.0" data-track-index="3" data-volume="1"></audio>
+      <div id="fx" class="clip" data-start="0" data-duration="1.4" data-track-index="3">
+        <div class="slab slab-b" id="slab-b"></div>
+        <div class="slab slab-o" id="slab-o"></div>
+        <div class="slab slab-y" id="slab-y"></div>
+      </div>
+
+      <audio id="music" src="assets/audio/voeux.wav" data-start="0" data-duration="10.0" data-track-index="4" data-volume="1"></audio>
     </div>
 
     <script>
-      const T = {"garland": 0.1, "tree": 0.5, "star": 1.5, "baubles": 0.75, "line1": 2.0, "line2": 2.5, "line3": 3.0, "logo": 3.5, "end": 10.0};
+      const T = {"wipe": 0.1, "flake": 0.8, "line1": 1.0, "line2": 1.5, "line3": 2.0, "line4": 2.5, "logo": 3.0, "end": 10.0};
       const END = T.end;
       const FREEZE = END - 1.05; // dernière seconde fixe
       CustomEase.create("hfOut", "0.16,1,0.3,1");
-      CustomEase.create("hfIn", "0.7,0,0.84,0");
+      CustomEase.create("hfInOut", "0.65,0,0.35,1");
       CustomEase.create("hfBack", "0.34,1.56,0.64,1");
       const $ = (id) => document.getElementById(id);
+      const NS = "http://www.w3.org/2000/svg";
+      const sv = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
       const h = (tag, cls) => { const e = document.createElement(tag); if (cls) e.className = cls; return e; };
-      const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
       function mulberry32(a) { return function () { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
       function chars(el) {
         const out = []; const txt = el.textContent; el.textContent = "";
@@ -145,97 +127,64 @@
 
       function build() {
         const tl = gsap.timeline({ paused: true });
-        const charIn = (els, at, stagger = 0.03) => tl.fromTo(els,
-          { yPercent: 105, rotateX: -85, opacity: 0, transformPerspective: 700, transformOrigin: "50% 100%" },
-          { yPercent: 0, rotateX: 0, opacity: 1, duration: 0.75, ease: "hfOut", stagger }, at);
 
-        // ---------- guirlande : le fil se dessine, les ampoules s'allument ----------
-        const wire = $("g-wire");
-        const len = wire.getTotalLength();
-        gsap.set(wire, { strokeDasharray: len, strokeDashoffset: len });
-        tl.to(wire, { strokeDashoffset: 0, duration: 1.1, ease: "power2.inOut" }, T.garland);
-        const BULB_COLORS = ["#e2de3e", "#ea653d", "#ffffff"];
-        const bulbs = [];
-        const N_BULBS = 17;
-        for (let i = 0; i < N_BULBS; i++) {
-          const f = (i + 0.5) / N_BULBS;
-          const p = wire.getPointAtLength(len * f);
-          const b = h("div", "bulb");
-          b.style.left = p.x + "px"; b.style.top = p.y + "px";
-          const c = BULB_COLORS[i % 3];
-          const glow = h("div", "glow"); glow.style.background = `radial-gradient(circle, ${c}88 0%, ${c}00 65%)`;
-          const bulb = h("i"); bulb.style.background = c;
-          b.append(glow, h("b"), bulb);
-          $("bulbs").appendChild(b);
-          bulbs.push({ el: b, glow, i });
-          tl.fromTo(b, { scale: 0, rotation: -40 }, { scale: 1, rotation: (i % 2 ? 8 : -8), duration: 0.5, ease: "hfBack" }, T.garland + 0.15 + f * 1.0);
+        // ---------- ouverture : trois volets obliques qui libèrent l'écran ----------
+        gsap.set(["#slab-b", "#slab-o", "#slab-y"], { x: -150, skewX: -16 });
+        ["#slab-y", "#slab-o", "#slab-b"].forEach((s, i) => tl.to(s, { x: 2700, duration: 0.75, ease: "hfInOut" }, T.wipe + i * 0.09));
+
+        // ---------- cadre ----------
+        tl.fromTo([".corner"], { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.6, ease: "hfOut", stagger: 0.05 }, 0.55);
+        tl.fromTo(["#hud-tl", "#hud-tr"], { opacity: 0, y: -12 }, { opacity: 0.85, y: 0, duration: 0.6, ease: "hfOut", stagger: 0.1 }, 0.7);
+
+        // ---------- flocon géométrique : tracé au fil ----------
+        const flake = $("flake");
+        const ring = sv("circle", { class: "ring", r: 248 }, flake);
+        const ring2 = sv("circle", { class: "ring2", r: 272 }, flake);
+        const arms = [];
+        const tips = [];
+        for (let k = 0; k < 6; k++) {
+          const g = sv("g", { class: "arm", transform: `rotate(${k * 60})` }, flake);
+          const parts = [
+            sv("line", { x1: 0, y1: -44, x2: 0, y2: -214 }, g),
+            sv("polyline", { points: "-44,-138 0,-96 44,-138" }, g),
+            sv("polyline", { points: "-30,-196 0,-166 30,-196" }, g),
+          ];
+          arms.push(parts);
+          tips.push(sv("circle", { class: "tip", cx: 0, cy: -232, r: 9 }, g));
         }
-
-        // ---------- sol enneigé ----------
-        tl.fromTo("#hill-back", { y: 140 }, { y: 0, duration: 1.0, ease: "hfOut" }, 0.2);
-        tl.fromTo("#hill-front", { y: 140 }, { y: 0, duration: 1.0, ease: "hfOut" }, 0.32);
-
-        // ---------- sapin : 4 étages qui poussent, puis l'étoile ----------
-        const tiers = [
-          { w: 520, h: 250, top: 470, c: "#e2de3e", d: "#ea653d" },
-          { w: 430, h: 230, top: 330, c: "#ea653d", d: "#ffffff" },
-          { w: 340, h: 210, top: 200, c: "#ffffff", d: "#ea653d" },
-          { w: 240, h: 180, top: 80, c: "#e2de3e", d: "#3761ad" },
-        ];
-        const rnd = mulberry32(42);
-        tiers.forEach((t, i) => {
-          const el = $("tier-" + i);
-          Object.assign(el.style, { width: t.w + "px", height: t.h + "px", top: t.top + "px", marginLeft: -t.w / 2 + "px", background: t.c });
-          for (let k = 0; k < 4 + i; k++) { // petites décorations rondes
-            const d = h("i", "deco");
-            const yy = 0.45 + rnd() * 0.45, xx = 0.5 + (rnd() - 0.5) * yy * 0.8;
-            const s = 14 + rnd() * 10;
-            Object.assign(d.style, { width: s + "px", height: s + "px", left: xx * t.w - s / 2 + "px", top: yy * t.h - s / 2 + "px", background: t.d });
-            el.appendChild(d);
-          }
+        const core = sv("polygon", { class: "core", points: [0, 1, 2, 3, 4, 5].map((i) => `${(30 * Math.sin(i * Math.PI / 3)).toFixed(2)},${(-30 * Math.cos(i * Math.PI / 3)).toFixed(2)}`).join(" ") }, flake);
+        const draw = (el, at, dur) => {
+          const L = el.getTotalLength();
+          gsap.set(el, { strokeDasharray: L, strokeDashoffset: L });
+          tl.to(el, { strokeDashoffset: 0, duration: dur, ease: "hfInOut" }, at);
+        };
+        const F = T.flake;
+        draw(ring, F, 1.2);
+        tl.fromTo(ring2, { opacity: 0 }, { opacity: 1, duration: 1.0, ease: "power2.out" }, F + 0.6);
+        draw(core, F + 0.2, 0.6);
+        arms.forEach((parts, k) => {
+          draw(parts[0], F + 0.3 + k * 0.07, 0.7);
+          draw(parts[1], F + 0.75 + k * 0.07, 0.5);
+          draw(parts[2], F + 0.95 + k * 0.07, 0.45);
         });
-        tl.fromTo("#trunk", { scaleY: 0 }, { scaleY: 1, duration: 0.5, ease: "hfOut" }, T.tree - 0.1);
-        tiers.forEach((t, i) => tl.fromTo("#tier-" + i, { scaleY: 0, scaleX: 0.4, opacity: 0 }, { scaleY: 1, scaleX: 1, opacity: 1, duration: 0.7, ease: "hfBack" }, T.tree + i * 0.25));
-        tl.fromTo("#star", { scale: 0, rotation: -220 }, { scale: 1, rotation: 0, duration: 0.8, ease: "hfBack" }, T.star);
-        tl.fromTo("#rays", { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.9, ease: "hfOut" }, T.star + 0.1);
-        tl.to("#rays", { rotation: 80, duration: FREEZE - T.star - 1.0, ease: "sine.inOut" }, T.star + 1.0);
-        tl.to("#star", { scale: 1.1, duration: 0.9, ease: "sine.inOut", yoyo: true, repeat: 3 }, T.star + 1.6);
+        tl.fromTo(tips, { scale: 0, transformOrigin: "50% 50%" }, { scale: 1, duration: 0.5, ease: "hfBack", stagger: 0.07 }, F + 1.2);
+        tl.fromTo("#halo", { scale: 0.4, opacity: 0 }, { scale: 1, opacity: 1, duration: 1.4, ease: "hfOut" }, F + 0.8);
+        // lente rotation, et pulsation discrète des pointes ; tout s'arrête avant la seconde fixe
+        tl.fromTo(flake, { rotation: -20 }, { rotation: 18, duration: FREEZE - F, ease: "sine.inOut", transformOrigin: "50% 50%" }, F);
+        tl.fromTo(ring2, { rotation: 0 }, { rotation: -40, duration: FREEZE - F, ease: "sine.inOut", svgOrigin: "0 0" }, F);
+        tl.to(tips, { scale: 1.45, duration: 0.5, ease: "sine.inOut", yoyo: true, repeat: 1, stagger: 0.12 }, 4.0);
+        tl.to(tips, { scale: 1.45, duration: 0.5, ease: "sine.inOut", yoyo: true, repeat: 1, stagger: 0.12 }, 6.5);
+        tl.to("#halo", { scale: 1.12, duration: 1.6, ease: "sine.inOut", yoyo: true, repeat: 1 }, 4.2);
 
-        // ---------- boules suspendues : chute puis balancier amorti ----------
-        const BAUBLES = [
-          { x: 830, len: 40, c: "#e2de3e", band: "#ea653d" },
-          { x: 1010, len: 95, c: "#ea653d", band: "#ffffff" },
-          { x: 1190, len: 45, c: "#ffffff", band: "#3761ad" },
-        ];
-        BAUBLES.forEach((b, i) => {
-          const p = wire.getPointAtLength(len * (b.x + 20) / 1990);
-          const el = h("div", "bauble");
-          el.style.left = p.x - 60 + "px"; el.style.top = p.y + "px";
-          const s = h("div", "string"); s.style.height = b.len + "px";
-          const cap = h("div", "cap"); cap.style.top = b.len - 6 + "px";
-          const ball = h("div", "ball"); ball.style.top = b.len + 8 + "px"; ball.style.background = b.c;
-          const band = h("div", "band"); band.style.background = b.band; ball.appendChild(band);
-          el.append(s, cap, ball);
-          $("baubles").appendChild(el);
-          const at = T.baubles + i * 0.25;
-          tl.fromTo(el, { y: -420 - b.len, rotation: 0 }, { y: 0, duration: 0.6, ease: "hfOut" }, at);
-          // balancier : amplitude décroissante, chaque aller-retour adouci
-          let amp = 12 - i * 2, tt = at + 0.45, dir = i % 2 ? 1 : -1;
-          tl.fromTo(el, { rotation: 0 }, { rotation: dir * amp, duration: 0.45, ease: "sine.out", immediateRender: false }, tt);
-          tt += 0.45;
-          while (tt + 1.8 <= FREEZE - 0.1) { // le dernier retour au repos finit avant la seconde fixe
-            amp *= 0.82; dir *= -1;
-            tl.to(el, { rotation: dir * Math.max(amp, 2.5), duration: 0.9, ease: "sine.inOut" }, tt);
-            tt += 0.9;
-          }
-          tl.to(el, { rotation: 0, duration: 0.9, ease: "sine.inOut" }, tt);
-        });
+        // ---------- typographie : révélations par masque ----------
+        tl.fromTo("#h-a", { yPercent: 110 }, { yPercent: 0, duration: 0.9, ease: "hfOut" }, T.line1);
+        tl.fromTo("#h-b", { yPercent: 110 }, { yPercent: 0, duration: 0.9, ease: "hfOut" }, T.line2);
+        tl.fromTo("#h-b i", { scale: 0, transformOrigin: "50% 80%" }, { scale: 1, duration: 0.5, ease: "hfBack" }, T.line2 + 0.5);
+        tl.fromTo(chars($("h-c")), { y: 40, opacity: 0, filter: "blur(10px)" }, { y: 0, opacity: 1, filter: "blur(0px)", duration: 0.7, ease: "hfOut", stagger: 0.035 }, T.line3);
+        tl.fromTo("#h-bar", { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: "hfOut" }, T.line4);
+        tl.fromTo(chars($("h-d")), { x: -18, opacity: 0 }, { x: 0, opacity: 1, duration: 0.5, ease: "hfOut", stagger: 0.02 }, T.line4 + 0.15);
 
-        // ---------- texte + logo ----------
-        charIn(chars($("l1")), T.line1, 0.03);
-        charIn(chars($("l2")), T.line2, 0.035);
-        charIn(chars($("l3")), T.line3, 0.025);
-        tl.fromTo("#rule", { scaleX: 0 }, { scaleX: 1, duration: 0.8, ease: "hfOut" }, T.line3 + 0.4);
+        // ---------- logo ----------
         const svg = document.querySelector(".logo-main");
         const q = (s) => svg.querySelectorAll(s);
         tl.fromTo(q(".lg-l"), { y: 60, opacity: 0, rotation: -8, transformOrigin: "50% 100%" }, { y: 0, opacity: 1, rotation: 0, duration: 0.8, ease: "hfOut", stagger: 0.06 }, T.logo);
@@ -243,48 +192,31 @@
         tl.fromTo(q(".lg-sw"), { scaleX: 0, opacity: 0, transformOrigin: "0% 100%" }, { scaleX: 1, opacity: 1, duration: 0.7, ease: "hfOut" }, T.logo + 0.55);
         tl.fromTo(q(".lg-s"), { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "hfOut", stagger: 0.025 }, T.logo + 0.6);
 
-        // ---------- moteur image par image (neige, scintillement, étincelles) ----------
-        const back = $("snow-back").getContext("2d"), front = $("snow-front").getContext("2d"), spk = $("sparkle").getContext("2d");
-        const r2 = mulberry32(2026);
-        const flakes = Array.from({ length: 190 }, (_, k) => {
-          const layer = k < 120 ? 0 : 1; // 0 : arrière-plan fin, 1 : premier plan plus gros
-          return { layer, x: r2() * 1920, y: r2() * 1180 - 50, r: layer ? 3.5 + r2() * 4 : 1.5 + r2() * 2.5,
-            v: layer ? 70 + r2() * 60 : 30 + r2() * 40, sw: 10 + r2() * 30, sf: 0.4 + r2() * 0.9, ph: r2() * 6.28, a: layer ? 0.9 : 0.55 + r2() * 0.3 };
+        // ---------- lente poussée de caméra ----------
+        tl.fromTo("#scene", { scale: 1 }, { scale: 1.035, duration: FREEZE - 0.6, ease: "sine.inOut" }, 0.6);
+
+        // ---------- neige douce en profondeur (déterministe) ----------
+        const ctx = $("snow").getContext("2d");
+        const rnd = mulberry32(2026);
+        const flakes = Array.from({ length: 110 }, () => {
+          const depth = rnd(); // 0 : loin (petit, net, lent) → 1 : proche (gros, flou, plus rapide)
+          return { x: rnd() * 1920, y: rnd() * 1200 - 60, d: depth, r: 1.4 + depth * depth * 11, v: 18 + depth * 55,
+            sw: 8 + rnd() * 26, sf: 0.3 + rnd() * 0.6, ph: rnd() * 6.28, a: 0.25 + (1 - depth) * 0.45 };
         });
-        const sparks = Array.from({ length: 26 }, () => ({ ang: r2() * 6.28, sp: 140 + r2() * 200, s: 4 + r2() * 6, life: 0.7 + r2() * 0.7, c: r2() < 0.5 ? "#e2de3e" : "#ffffff" }));
-        const starC = { x: 1220 + 260 - 1240, y: 180 + 30 }; // repère local du canevas des étincelles
-        function star4(ctx, x, y, s) { ctx.beginPath(); ctx.moveTo(x, y - s); ctx.lineTo(x + s * 0.28, y - s * 0.28); ctx.lineTo(x + s, y); ctx.lineTo(x + s * 0.28, y + s * 0.28); ctx.lineTo(x, y + s); ctx.lineTo(x - s * 0.28, y + s * 0.28); ctx.lineTo(x - s, y); ctx.lineTo(x - s * 0.28, y - s * 0.28); ctx.closePath(); ctx.fill(); }
         function frame(t0) {
           const t = Math.min(t0, FREEZE);
-          back.clearRect(0, 0, 1920, 1080); front.clearRect(0, 0, 1920, 1080); spk.clearRect(0, 0, 680, 820);
+          ctx.clearRect(0, 0, 1920, 1080);
           for (const f of flakes) {
-            const ctx = f.layer ? front : back;
-            const y = ((f.y + f.v * t) % 1180 + 1180) % 1180 - 50;
+            const y = ((f.y + f.v * t) % 1200 + 1200) % 1200 - 60;
             const x = f.x + f.sw * Math.sin(t * f.sf + f.ph);
-            ctx.globalAlpha = f.a; ctx.fillStyle = "#ffffff";
+            if (f.r > 5) { // flocon proche : disque flou (bokeh)
+              const g = ctx.createRadialGradient(x, y, 0, x, y, f.r);
+              g.addColorStop(0, `rgba(255,255,255,${(f.a * 0.55).toFixed(3)})`);
+              g.addColorStop(1, "rgba(255,255,255,0)");
+              ctx.fillStyle = g;
+            } else ctx.fillStyle = `rgba(255,255,255,${f.a.toFixed(3)})`;
             ctx.beginPath(); ctx.arc(x, y, f.r, 0, 6.2832); ctx.fill();
           }
-          back.globalAlpha = 1; front.globalAlpha = 1;
-          // ampoules qui scintillent (après leur allumage)
-          for (const b of bulbs) {
-            const on = clamp((t - (T.garland + 0.3 + (b.i + 0.5) / N_BULBS)) / 0.3);
-            b.glow.style.opacity = (on * (0.55 + 0.45 * Math.sin(t * 3.2 + b.i * 1.7))).toFixed(3);
-          }
-          // gerbe d'étincelles à l'apparition de l'étoile + petites étoiles qui clignotent autour
-          const a = t - (T.star + 0.15);
-          if (a >= 0 && a < 1.6) for (const s of sparks) {
-            if (a > s.life) continue;
-            const k = 1 - Math.exp(-3 * a);
-            spk.globalAlpha = clamp((s.life - a) / 0.4); spk.fillStyle = s.c;
-            star4(spk, starC.x + Math.cos(s.ang) * s.sp * k, starC.y + Math.sin(s.ang) * s.sp * k, s.s);
-          }
-          const twinkles = [[140, 140], [420, 210], [70, 430], [500, 520], [40, 690], [550, 330]];
-          twinkles.forEach(([x, y], i) => {
-            const on = clamp((t - T.star - 0.4 - i * 0.15) / 0.3);
-            const s = (6 + 6 * Math.max(0, Math.sin(t * 2.4 + i * 1.3))) * on;
-            if (s > 0.5) { spk.globalAlpha = 0.9; spk.fillStyle = i % 2 ? "#e2de3e" : "#ffffff"; star4(spk, x, y, s); }
-          });
-          spk.globalAlpha = 1;
         }
         const clock = { t: 0 };
         tl.fromTo(clock, { t: 0 }, { t: END, duration: END, ease: "none", onUpdate: () => frame(clock.t) }, 0);
@@ -293,7 +225,7 @@
         window.__timelines["main"] = tl;
         if (window.__hfForceTimelineRebind) window.__hfForceTimelineRebind();
       }
-      Promise.all([400, 700, 800].map((w) => document.fonts.load(`${w} 40px Poppins`))).then(build);
+      Promise.all([400, 600, 800].map((w) => document.fonts.load(`${w} 40px Poppins`))).then(build);
     </script>
   </body>
 </html>
