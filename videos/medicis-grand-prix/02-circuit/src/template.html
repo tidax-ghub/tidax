@@ -119,21 +119,21 @@
         // ---------- le circuit se dessine ----------
         ["halo", "line"].forEach((id) => {
           gsap.set("#" + id, { strokeDasharray: L, strokeDashoffset: L });
-          tl.to("#" + id, { strokeDashoffset: 0, duration: 2.0, ease: "power2.inOut" }, T.track);
+          tl.to("#" + id, { strokeDashoffset: 0, duration: T.trackDur, ease: "power2.inOut" }, T.track);
         });
-        tl.fromTo(["#bed", "#edge"], { opacity: 0 }, { opacity: 1, duration: 1.2, ease: "power2.out" }, T.track + 0.8);
+        tl.fromTo(["#bed", "#edge"], { opacity: 0 }, { opacity: 1, duration: 0.8, ease: "power2.out" }, T.track + 0.5);
         // ligne de départ en damier et secteurs
         const at = (f) => line.getPointAtLength(((f % 1) + 1) % 1 * L);
         const ang = (f) => { const a = at(f - 0.002), b = at(f + 0.002); return Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI; };
         const p0 = at(0.02);
         const start = sv("rect", { x: -10, y: -32, width: 20, height: 64, fill: "url(#checker)", stroke: "#fff", "stroke-width": 2, transform: `translate(${p0.x} ${p0.y}) rotate(${ang(0.02)})` }, $("marks"));
-        tl.fromTo(start, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, T.track + 1.9);
+        tl.fromTo(start, { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "power2.out" }, T.track + T.trackDur - 0.1);
         [[0.34, "S1"], [0.67, "S2"], [0.98, "S3"]].forEach(([f, txt], i) => {
           const p = at(f);
           const g = sv("g", { transform: `translate(${p.x} ${p.y})` }, $("marks"));
           sv("circle", { r: 14, fill: "#ea653d" }, g);
           const lab = sv("text", { x: 22, y: -18, class: "agence" }, g); lab.textContent = txt;
-          tl.fromTo(g, { opacity: 0, scale: 0, transformOrigin: "0 0" }, { opacity: 1, scale: 1, duration: 0.4, ease: "hfBack" }, T.track + 1.2 + i * 0.25);
+          tl.fromTo(g, { opacity: 0, scale: 0, transformOrigin: "0 0" }, { opacity: 1, scale: 1, duration: 0.3, ease: "hfBack" }, T.track + 0.8 + i * 0.15);
         });
 
         // ---------- les commerciaux entrent en piste ----------
@@ -146,16 +146,17 @@
           const ring = sv("circle", { r: 16, fill: "none", stroke: COLORS[i % 4], "stroke-width": 3 }, g);
           const dot = sv("circle", { r: 14, fill: COLORS[i % 4], stroke: "#0a1426", "stroke-width": 4 }, g);
           const lab = sv("text", { class: "agence", x: 0, y: -30, "text-anchor": "middle" }, g); lab.textContent = ag;
-          const appear = T.dots + i * 0.16;
+          const appear = T.dots + i * T.dotStep;
           tl.fromTo([dot], { scale: 0, transformOrigin: "50% 50%" }, { scale: 1, duration: 0.45, ease: "hfBack" }, appear);
           gsap.set(ring, { opacity: 0 });
           tl.fromTo(ring, { scale: 0.6, opacity: 1, transformOrigin: "50% 50%" }, { scale: 2.6, opacity: 0, duration: 0.8, ease: "hfOut", immediateRender: false }, appear + 0.05);
           tl.fromTo(lab, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.4, ease: "hfOut" }, appear + 0.12);
+          tl.to(lab, { opacity: 0, y: -12, duration: 0.3, ease: "power2.in" }, T.go + 0.25 + i * 0.02); // en course : place à la vitesse
           // écart de rythme au départ : chacun sa vitesse, ça double
           return { g, trail, dot, f0, v: 0.05 + rnd() * 0.05, appear };
         });
         const cnt = { n: 0 };
-        tl.fromTo(cnt, { n: 0 }, { n: dots.length, duration: dots.length * 0.16, ease: "none", onUpdate: () => { $("count").textContent = Math.round(cnt.n); } }, T.dots);
+        tl.fromTo(cnt, { n: 0 }, { n: dots.length, duration: dots.length * T.dotStep, ease: "none", onUpdate: () => { $("count").textContent = Math.round(cnt.n); } }, T.dots);
 
         // ---------- feux de départ ----------
         const lamps = [];
@@ -163,12 +164,12 @@
           const pod = h("div", "pod");
           const a = h("i"), b = h("i");
           pod.append(a, b); $("lights").appendChild(pod); lamps.push([a, b, pod]);
-          tl.fromTo(pod, { y: -360 }, { y: 0, duration: 0.6, ease: "hfOut" }, T.lights[0] - 0.8 + k * 0.05);
+          tl.fromTo(pod, { y: -360 }, { y: 0, duration: 0.45, ease: "hfOut" }, T.lights[0] - 0.5 + k * 0.04);
           tl.set([a, b], { background: "#ea653d", boxShadow: "0 0 34px 8px rgba(234,101,61,0.85)" }, T.lights[k]);
           tl.set([a, b], { background: "#1a2338", boxShadow: "none" }, T.go);
-          tl.to(pod, { y: -360, duration: 0.5, ease: "power2.in" }, T.go + 0.35 + k * 0.03);
+          tl.to(pod, { y: -360, duration: 0.4, ease: "power2.in" }, T.go + 0.25 + k * 0.03);
         }
-        tl.fromTo("#flash", { opacity: 0 }, { opacity: 0.22, duration: 0.05, immediateRender: false }, T.go);
+        tl.fromTo("#flash", { opacity: 0 }, { opacity: 0.3, duration: 0.04, immediateRender: false }, T.go);
         tl.to("#flash", { opacity: 0, duration: 0.45, ease: "power2.out" }, T.go + 0.05);
 
         // ---------- habillage ----------
@@ -183,7 +184,7 @@
         function frame(t) {
           const run = Math.max(0, t - T.go);
           dots.forEach((d) => {
-            const f = d.f0 + d.v * run * run * 1.1; // accélération franche après l'extinction des feux
+            const f = d.f0 + d.v * run * run * 1.5; // accélération franche après l'extinction des feux
             const p = at(f);
             d.g.setAttribute("transform", `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`);
             d.trail.forEach((c, k) => {

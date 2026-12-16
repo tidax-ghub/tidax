@@ -122,10 +122,10 @@
           const live = txt.querySelector(".live i");
 
           // entrée : le panneau glisse en biais, le texte suit
-          tl.fromTo(plate, { xPercent: -110, opacity: 0 }, { xPercent: 0, opacity: 1, duration: 0.55, ease: "hfOut" }, at);
-          tl.fromTo(txt, { x: -120, opacity: 0, filter: "blur(10px)" }, { x: 0, opacity: 1, filter: "blur(0px)", duration: 0.55, ease: "hfOut" }, at + 0.1);
-          tl.fromTo(sweep, { x: -300 }, { x: 1900, duration: 0.8, ease: "hfInOut" }, at + 0.25);
-          tl.fromTo(viz, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, at + 0.3);
+          tl.fromTo(plate, { xPercent: -110, opacity: 0 }, { xPercent: 0, opacity: 1, duration: 0.4, ease: "hfOut" }, at);
+          tl.fromTo(txt, { x: -120, opacity: 0, filter: "blur(10px)" }, { x: 0, opacity: 1, filter: "blur(0px)", duration: 0.4, ease: "hfOut" }, at + 0.06);
+          tl.fromTo(sweep, { x: -300 }, { x: 1900, duration: 0.55, ease: "hfInOut" }, at + 0.15);
+          tl.fromTo(viz, { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "power2.out" }, at + 0.2);
 
           if (ind.kind === "bars") {
             const bars = [];
@@ -135,8 +135,8 @@
               bars.push(r);
             }
             sv("line", { x1: 0, y1: 152, x2: 392, y2: 152, stroke: "rgba(255,255,255,0.35)", "stroke-width": 2 }, viz);
-            tl.fromTo(bars, { scaleY: 0, transformOrigin: "50% 100%" }, { scaleY: 1, duration: 0.6, ease: "hfBack", stagger: 0.045 }, at + 0.35);
-            updaters.push((t) => bars.forEach((b, k) => { if (t > at + 1.4) b.setAttribute("opacity", (0.75 + 0.25 * Math.sin(t * 6 + k)).toFixed(3)); }));
+            tl.fromTo(bars, { scaleY: 0, transformOrigin: "50% 100%" }, { scaleY: 1, duration: 0.45, ease: "hfBack", stagger: 0.03 }, at + 0.25);
+            updaters.push((t) => bars.forEach((b, k) => { if (t > at + 1.0) b.setAttribute("opacity", (0.75 + 0.25 * Math.sin(t * 6 + k)).toFixed(3)); }));
           } else if (ind.kind === "gauge") {
             const cx = 200, cy = 150, R = 120;
             const arc = (a0, a1) => { const p0 = [cx + R * Math.cos(a0), cy + R * Math.sin(a0)], p1 = [cx + R * Math.cos(a1), cy + R * Math.sin(a1)]; return `M ${p0[0]} ${p0[1]} A ${R} ${R} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${p1[0]} ${p1[1]}`; };
@@ -151,33 +151,33 @@
             const needle = sv("line", { x1: cx, y1: cy, x2: cx - R + 46, y2: cy, stroke: "#ea653d", "stroke-width": 7, "stroke-linecap": "round" }, viz);
             sv("circle", { cx, cy, r: 12, fill: "#ea653d" }, viz);
             const target = 0.82;
-            tl.to(fill, { strokeDashoffset: L * (1 - target), duration: 1.3, ease: "power3.out" }, at + 0.4);
-            tl.fromTo(needle, { rotation: 0, svgOrigin: `${cx} ${cy}` }, { rotation: 180 * target, svgOrigin: `${cx} ${cy}`, duration: 1.3, ease: "power3.out" }, at + 0.4);
-            updaters.push((t) => { if (t > at + 1.8) needle.setAttribute("transform", `rotate(${(180 * target + 2.5 * Math.sin(t * 9)).toFixed(2)} ${cx} ${cy})`); });
+            tl.to(fill, { strokeDashoffset: L * (1 - target), duration: 0.9, ease: "power3.out" }, at + 0.25);
+            tl.fromTo(needle, { rotation: 0, svgOrigin: `${cx} ${cy}` }, { rotation: 180 * target, svgOrigin: `${cx} ${cy}`, duration: 0.9, ease: "power3.out" }, at + 0.25);
+            updaters.push((t) => { if (t > at + 1.2) needle.setAttribute("transform", `rotate(${(180 * target + 2.5 * Math.sin(t * 9)).toFixed(2)} ${cx} ${cy})`); });
           } else {
             const pts = [];
             for (let k = 0; k <= 40; k++) { const x = k * 10; const y = 128 - k * 2.2 - 18 * Math.sin(k * 0.55) * (1 - k / 60) + (rnd() - 0.5) * 8; pts.push([x, y]); }
             const d = "M " + pts.map((q) => q.map((v) => v.toFixed(1)).join(" ")).join(" L ");
             const area = sv("path", { d: d + " L 400 160 L 0 160 Z", fill: "rgba(226,222,62,0.12)" }, viz);
-            tl.fromTo(area, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, at + 1.5);
+            tl.fromTo(area, { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "power2.out" }, at + 1.0);
             const line = sv("path", { d, fill: "none", stroke: "#e2de3e", "stroke-width": 5, "stroke-linejoin": "round", "stroke-linecap": "round" }, viz);
             sv("line", { x1: 0, y1: 100, x2: 400, y2: 100, stroke: "rgba(255,255,255,0.3)", "stroke-width": 2, "stroke-dasharray": "6 8" }, viz);
             const dot = sv("circle", { r: 11, fill: "#ea653d", cx: 0, cy: pts[0][1] }, viz);
             const L = line.getTotalLength();
             gsap.set(line, { strokeDasharray: L, strokeDashoffset: L });
             const prog = { p: 0 };
-            tl.fromTo(prog, { p: 0 }, { p: 1, duration: 1.4, ease: "power2.inOut", onUpdate: () => {
+            tl.fromTo(prog, { p: 0 }, { p: 1, duration: 0.9, ease: "power2.inOut", onUpdate: () => {
               line.style.strokeDashoffset = L * (1 - prog.p);
               const q = line.getPointAtLength(L * prog.p); dot.setAttribute("cx", q.x); dot.setAttribute("cy", q.y);
-            } }, at + 0.4);
+            } }, at + 0.25);
           }
-          updaters.push((t) => { live.style.opacity = t > at + 0.4 ? (Math.sin(t * 8) > 0 ? 1 : 0.25) : 0; });
+          updaters.push((t) => { live.style.opacity = t > at + 0.25 ? (Math.sin(t * 8) > 0 ? 1 : 0.25) : 0; });
         });
 
         // ---------- verrouillage : balayage + flash ----------
-        tl.fromTo("#scan", { y: -160 }, { y: 1100, duration: 0.7, ease: "hfInOut" }, T.lock);
-        tl.fromTo("#flash", { opacity: 0 }, { opacity: 0.1, duration: 0.06, ease: "power2.out", immediateRender: false }, T.lock + 0.3);
-        tl.to("#flash", { opacity: 0, duration: 0.4, ease: "power2.out" }, T.lock + 0.36);
+        tl.fromTo("#scan", { y: -160 }, { y: 1100, duration: 0.5, ease: "hfInOut" }, T.lock);
+        tl.fromTo("#flash", { opacity: 0 }, { opacity: 0.16, duration: 0.05, ease: "power2.out", immediateRender: false }, T.lock + 0.2);
+        tl.to("#flash", { opacity: 0, duration: 0.35, ease: "power2.out" }, T.lock + 0.26);
         tl.to(".plate", { borderLeftColor: "#ea653d", duration: 0.2, ease: "power2.out", stagger: 0.06 }, T.lock + 0.2);
 
         // ---------- fond : sol de télémétrie en perspective + traînées de vitesse ----------
@@ -194,7 +194,7 @@
           for (let k = 0; k < 14; k++) { const z = (k + sp) / 14; const y = hz + (1080 - hz) * z * z; ctx.globalAlpha = z; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(1920, y); ctx.stroke(); }
           ctx.globalAlpha = 1;
           // traînées de vitesse (accélèrent avec le temps)
-          const boost = 0.6 + 0.4 * clamp(t / 3);
+          const boost = 0.7 + 0.5 * clamp(t / 2);
           for (const s of streaks) {
             const x = ((s.x0 - s.v * boost * t) % 2600 + 2600) % 2600 - 400;
             const g = ctx.createLinearGradient(x, 0, x + s.len, 0);
