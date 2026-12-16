@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Médicis Grand Prix — indicateurs</title>
+    <script src="assets/vendor/gsap.min.js"></script>
+    <script src="assets/vendor/CustomEase.min.js"></script>
+    <style>
+      @font-face { font-family: "Poppins"; font-weight: 400; src: url("assets/fonts/poppins-latin-400-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Poppins"; font-weight: 600; src: url("assets/fonts/poppins-latin-600-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Poppins"; font-weight: 800; src: url("assets/fonts/poppins-latin-800-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Poppins"; font-weight: 900; src: url("assets/fonts/poppins-latin-900-normal.woff2") format("woff2"); }
+      :root { --night: #0a1426; --ink: #111f3a; --blue: #3761ad; --yellow: #e2de3e; --orange: #ea653d; --white: #ffffff; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--night); }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; font-family: "Poppins", sans-serif; color: var(--white); background: var(--night); }
+
+      #bg { position: absolute; inset: 0; }
+      .bg-base { position: absolute; inset: 0; background: radial-gradient(80% 90% at 55% 45%, #1a3363 0%, #0f1f3d 45%, var(--night) 100%); }
+      #fxc { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+      .vignette { position: absolute; inset: 0; background: radial-gradient(120% 120% at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.55) 100%); }
+
+      #stage { position: absolute; inset: 0; }
+      /* panneaux d'indicateurs façon habillage TV F1 */
+      .panel { position: absolute; left: 150px; width: 1620px; height: 196px; }
+      .panel .plate { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(27,55,102,0.92), rgba(17,31,58,0.88)); transform: skewX(-12deg); border-left: 14px solid var(--yellow); overflow: hidden; }
+      .panel .plate::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: linear-gradient(90deg, var(--orange), rgba(234,101,61,0)); }
+      .panel .sweep { position: absolute; top: -20px; left: 0; width: 260px; height: 240px; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.22), rgba(255,255,255,0)); }
+      .panel .txt { position: absolute; left: 70px; top: 30px; width: 1080px; }
+      .panel .kick { display: flex; align-items: center; gap: 16px; font-weight: 600; font-size: 22px; letter-spacing: 0.3em; text-transform: uppercase; color: rgba(255,255,255,0.75); }
+      .panel .kick b { color: var(--yellow); font-weight: 900; font-size: 30px; letter-spacing: 0.04em; }
+      .panel .kick .live { display: inline-flex; align-items: center; gap: 8px; color: var(--orange); font-weight: 800; letter-spacing: 0.2em; }
+      .panel .kick .live i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; background: var(--orange); }
+      .panel .label { font-weight: 900; font-size: 74px; line-height: 1.12; letter-spacing: -0.01em; text-transform: uppercase; white-space: nowrap; margin-top: 4px; }
+      .panel .viz { position: absolute; right: 40px; top: 16px; width: 400px; height: 164px; overflow: visible; }
+
+      /* habillage */
+      #hud { position: absolute; inset: 0; z-index: 20; }
+      .corner { position: absolute; width: 34px; height: 34px; border-color: rgba(255,255,255,0.6); border-style: solid; border-width: 0; }
+      .c-tl { left: 96px; top: 54px; border-left-width: 3px; border-top-width: 3px; }
+      .c-tr { right: 96px; top: 54px; border-right-width: 3px; border-top-width: 3px; }
+      .c-bl { left: 96px; bottom: 54px; border-left-width: 3px; border-bottom-width: 3px; }
+      .c-br { right: 96px; bottom: 54px; border-right-width: 3px; border-bottom-width: 3px; }
+      .hud-t { position: absolute; top: 62px; font-size: 18px; font-weight: 600; letter-spacing: 0.24em; text-transform: uppercase; }
+      .hud-tl { left: 146px; } .hud-tl b { color: var(--yellow); font-weight: 800; }
+      .hud-tr { right: 146px; font-variant-numeric: tabular-nums; font-weight: 800; font-size: 26px; letter-spacing: 0.08em; top: 56px; }
+      .hud-tr span { color: rgba(255,255,255,0.6); font-size: 16px; font-weight: 600; letter-spacing: 0.24em; margin-right: 16px; }
+      .logo { display: block; overflow: visible; }
+      .logo-hud { position: absolute; left: 150px; bottom: 74px; width: 170px; height: 62px; opacity: 0.95; }
+      .hud-br { position: absolute; right: 146px; bottom: 80px; font-size: 18px; font-weight: 600; letter-spacing: 0.24em; text-transform: uppercase; color: rgba(255,255,255,0.7); }
+      #scan { position: absolute; left: 0; right: 0; top: 0; height: 140px; background: linear-gradient(180deg, rgba(226,222,62,0), rgba(226,222,62,0.22) 50%, rgba(226,222,62,0)); }
+      #flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="__END__" data-width="1920" data-height="1080">
+      <div id="bg" class="clip" data-start="0" data-duration="__END__" data-track-index="0">
+        <div class="bg-base"></div>
+        <canvas id="fxc" width="1920" height="1080" data-layout-ignore aria-hidden="true"></canvas>
+        <div class="vignette"></div>
+      </div>
+      <div id="stage" class="clip" data-start="0" data-duration="__END__" data-track-index="1"></div>
+      <div id="hud" class="clip" data-start="0" data-duration="__END__" data-track-index="2">
+        <div class="corner c-tl"></div><div class="corner c-tr"></div><div class="corner c-bl"></div><div class="corner c-br"></div>
+        <div class="hud-t hud-tl" id="hud-tl"><b>Médicis Grand Prix</b> · Télémétrie</div>
+        <div class="hud-t hud-tr" id="hud-tr"><span>Chrono</span><em id="clock" style="font-style:normal">00:00.000</em></div>
+        __LOGO__
+        <div class="hud-br" id="hud-br">Données en direct</div>
+        <div id="scan" data-layout-ignore></div>
+        <div id="flash" data-layout-ignore></div>
+      </div>
+      <audio id="music" src="assets/audio/son.wav" data-start="0" data-duration="__END__" data-track-index="3" data-volume="1"></audio>
+    </div>
+
+    <script>
+      const T = __T__;
+      const END = T.end;
+      const FREEZE = END - 0.55;
+      CustomEase.create("hfOut", "0.16,1,0.3,1");
+      CustomEase.create("hfInOut", "0.65,0,0.35,1");
+      CustomEase.create("hfBack", "0.34,1.56,0.64,1");
+      const $ = (id) => document.getElementById(id);
+      const NS = "http://www.w3.org/2000/svg";
+      const sv = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+      const h = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+      const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+      function mulberry32(a) { return function () { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+      const ctxM = document.createElement("canvas").getContext("2d");
+      const fit = (text, size, maxW, min) => { let s = size; while (s > min) { ctxM.font = `900 ${s}px Poppins`; if (ctxM.measureText(text).width <= maxW) break; s--; } return s; };
+
+      const INDICATORS = [
+        { label: "Ventes brutes", kind: "bars" },
+        { label: "Taux de prise de rendez-vous", kind: "gauge" },
+        { label: "Efficience", kind: "trace" },
+      ];
+
+      function build() {
+        const tl = gsap.timeline({ paused: true });
+        const rnd = mulberry32(7);
+
+        // ---------- habillage ----------
+        tl.fromTo(".corner", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.5, ease: "hfOut", stagger: 0.04 }, T.hud);
+        tl.fromTo(["#hud-tl", "#hud-tr", "#hud-br"], { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.5, ease: "hfOut", stagger: 0.08 }, T.hud + 0.1);
+        tl.fromTo(".logo-hud", { opacity: 0, x: -20 }, { opacity: 0.95, x: 0, duration: 0.6, ease: "hfOut" }, T.hud + 0.3);
+
+        // ---------- panneaux ----------
+        const updaters = [];
+        INDICATORS.forEach((ind, i) => {
+          const at = T.ind[i];
+          const p = h("div", "panel");
+          p.style.top = 238 + i * 236 + "px";
+          const plate = h("div", "plate");
+          const sweep = h("div", "sweep"); plate.appendChild(sweep);
+          const txt = h("div", "txt", `<div class="kick"><b>0${i + 1}</b>Indicateur<span class="live"><i></i>Live</span></div>`);
+          const lab = h("div", "label", ind.label);
+          lab.style.fontSize = fit(ind.label.toUpperCase(), 74, 1080, 48) + "px";
+          txt.appendChild(lab);
+          const viz = sv("svg", { class: "viz", viewBox: "0 0 400 164" });
+          p.append(plate, txt, viz);
+          $("stage").appendChild(p);
+          const live = txt.querySelector(".live i");
+
+          // entrée : le panneau glisse en biais, le texte suit
+          tl.fromTo(plate, { xPercent: -110, opacity: 0 }, { xPercent: 0, opacity: 1, duration: 0.55, ease: "hfOut" }, at);
+          tl.fromTo(txt, { x: -120, opacity: 0, filter: "blur(10px)" }, { x: 0, opacity: 1, filter: "blur(0px)", duration: 0.55, ease: "hfOut" }, at + 0.1);
+          tl.fromTo(sweep, { x: -300 }, { x: 1900, duration: 0.8, ease: "hfInOut" }, at + 0.25);
+          tl.fromTo(viz, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, at + 0.3);
+
+          if (ind.kind === "bars") {
+            const bars = [];
+            for (let k = 0; k < 12; k++) {
+              const hgt = 30 + (k / 11) * 100 + rnd() * 24;
+              const r = sv("rect", { x: 8 + k * 32, y: 150 - hgt, width: 20, height: hgt, rx: 3, fill: k === 11 ? "#e2de3e" : "rgba(255,255,255,0.75)" }, viz);
+              bars.push(r);
+            }
+            sv("line", { x1: 0, y1: 152, x2: 392, y2: 152, stroke: "rgba(255,255,255,0.35)", "stroke-width": 2 }, viz);
+            tl.fromTo(bars, { scaleY: 0, transformOrigin: "50% 100%" }, { scaleY: 1, duration: 0.6, ease: "hfBack", stagger: 0.045 }, at + 0.35);
+            updaters.push((t) => bars.forEach((b, k) => { if (t > at + 1.4) b.setAttribute("opacity", (0.75 + 0.25 * Math.sin(t * 6 + k)).toFixed(3)); }));
+          } else if (ind.kind === "gauge") {
+            const cx = 200, cy = 150, R = 120;
+            const arc = (a0, a1) => { const p0 = [cx + R * Math.cos(a0), cy + R * Math.sin(a0)], p1 = [cx + R * Math.cos(a1), cy + R * Math.sin(a1)]; return `M ${p0[0]} ${p0[1]} A ${R} ${R} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${p1[0]} ${p1[1]}`; };
+            sv("path", { d: arc(Math.PI, 2 * Math.PI), fill: "none", stroke: "rgba(255,255,255,0.18)", "stroke-width": 22, "stroke-linecap": "round" }, viz);
+            for (let k = 0; k <= 10; k++) {
+              const a = Math.PI + (k / 10) * Math.PI;
+              sv("line", { x1: cx + (R - 30) * Math.cos(a), y1: cy + (R - 30) * Math.sin(a), x2: cx + (R - 42) * Math.cos(a), y2: cy + (R - 42) * Math.sin(a), stroke: "rgba(255,255,255,0.5)", "stroke-width": 3 }, viz);
+            }
+            const fill = sv("path", { d: arc(Math.PI, 2 * Math.PI), fill: "none", stroke: "#e2de3e", "stroke-width": 22, "stroke-linecap": "round" }, viz);
+            const L = fill.getTotalLength();
+            gsap.set(fill, { strokeDasharray: L, strokeDashoffset: L });
+            const needle = sv("line", { x1: cx, y1: cy, x2: cx - R + 46, y2: cy, stroke: "#ea653d", "stroke-width": 7, "stroke-linecap": "round" }, viz);
+            sv("circle", { cx, cy, r: 12, fill: "#ea653d" }, viz);
+            const target = 0.82;
+            tl.to(fill, { strokeDashoffset: L * (1 - target), duration: 1.3, ease: "power3.out" }, at + 0.4);
+            tl.fromTo(needle, { rotation: 0, svgOrigin: `${cx} ${cy}` }, { rotation: 180 * target, svgOrigin: `${cx} ${cy}`, duration: 1.3, ease: "power3.out" }, at + 0.4);
+            updaters.push((t) => { if (t > at + 1.8) needle.setAttribute("transform", `rotate(${(180 * target + 2.5 * Math.sin(t * 9)).toFixed(2)} ${cx} ${cy})`); });
+          } else {
+            const pts = [];
+            for (let k = 0; k <= 40; k++) { const x = k * 10; const y = 128 - k * 2.2 - 18 * Math.sin(k * 0.55) * (1 - k / 60) + (rnd() - 0.5) * 8; pts.push([x, y]); }
+            const d = "M " + pts.map((q) => q.map((v) => v.toFixed(1)).join(" ")).join(" L ");
+            const area = sv("path", { d: d + " L 400 160 L 0 160 Z", fill: "rgba(226,222,62,0.12)" }, viz);
+            tl.fromTo(area, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, at + 1.5);
+            const line = sv("path", { d, fill: "none", stroke: "#e2de3e", "stroke-width": 5, "stroke-linejoin": "round", "stroke-linecap": "round" }, viz);
+            sv("line", { x1: 0, y1: 100, x2: 400, y2: 100, stroke: "rgba(255,255,255,0.3)", "stroke-width": 2, "stroke-dasharray": "6 8" }, viz);
+            const dot = sv("circle", { r: 11, fill: "#ea653d", cx: 0, cy: pts[0][1] }, viz);
+            const L = line.getTotalLength();
+            gsap.set(line, { strokeDasharray: L, strokeDashoffset: L });
+            const prog = { p: 0 };
+            tl.fromTo(prog, { p: 0 }, { p: 1, duration: 1.4, ease: "power2.inOut", onUpdate: () => {
+              line.style.strokeDashoffset = L * (1 - prog.p);
+              const q = line.getPointAtLength(L * prog.p); dot.setAttribute("cx", q.x); dot.setAttribute("cy", q.y);
+            } }, at + 0.4);
+          }
+          updaters.push((t) => { live.style.opacity = t > at + 0.4 ? (Math.sin(t * 8) > 0 ? 1 : 0.25) : 0; });
+        });
+
+        // ---------- verrouillage : balayage + flash ----------
+        tl.fromTo("#scan", { y: -160 }, { y: 1100, duration: 0.7, ease: "hfInOut" }, T.lock);
+        tl.fromTo("#flash", { opacity: 0 }, { opacity: 0.1, duration: 0.06, ease: "power2.out", immediateRender: false }, T.lock + 0.3);
+        tl.to("#flash", { opacity: 0, duration: 0.4, ease: "power2.out" }, T.lock + 0.36);
+        tl.to(".plate", { borderLeftColor: "#ea653d", duration: 0.2, ease: "power2.out", stagger: 0.06 }, T.lock + 0.2);
+
+        // ---------- fond : sol de télémétrie en perspective + traînées de vitesse ----------
+        const ctx = $("fxc").getContext("2d");
+        const streaks = Array.from({ length: 46 }, () => ({ y: 120 + rnd() * 840, len: 120 + rnd() * 420, v: 1400 + rnd() * 2600, x0: rnd() * 2400, w: 1 + rnd() * 2.5, a: 0.08 + rnd() * 0.22, c: rnd() < 0.3 ? "226,222,62" : "255,255,255" }));
+        function frame(t0) {
+          const t = Math.min(t0, FREEZE);
+          ctx.clearRect(0, 0, 1920, 1080);
+          // grille au sol qui défile vers la caméra
+          const hz = 560;
+          ctx.strokeStyle = "rgba(90,140,230,0.22)"; ctx.lineWidth = 1.5;
+          for (let k = -14; k <= 14; k++) { ctx.beginPath(); ctx.moveTo(960 + k * 22, hz); ctx.lineTo(960 + k * 260, 1080); ctx.stroke(); }
+          const sp = (t * 1.6) % 1;
+          for (let k = 0; k < 14; k++) { const z = (k + sp) / 14; const y = hz + (1080 - hz) * z * z; ctx.globalAlpha = z; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(1920, y); ctx.stroke(); }
+          ctx.globalAlpha = 1;
+          // traînées de vitesse (accélèrent avec le temps)
+          const boost = 0.6 + 0.4 * clamp(t / 3);
+          for (const s of streaks) {
+            const x = ((s.x0 - s.v * boost * t) % 2600 + 2600) % 2600 - 400;
+            const g = ctx.createLinearGradient(x, 0, x + s.len, 0);
+            g.addColorStop(0, `rgba(${s.c},${s.a})`); g.addColorStop(1, `rgba(${s.c},0)`);
+            ctx.fillStyle = g; ctx.fillRect(x, s.y, s.len, s.w);
+          }
+          // chrono de course
+          const ms = Math.floor(t * 1000);
+          $("clock").textContent = `00:${String(Math.floor(ms / 1000)).padStart(2, "0")}.${String(ms % 1000).padStart(3, "0")}`;
+          updaters.forEach((u) => u(t));
+        }
+        const clock = { t: 0 };
+        tl.fromTo(clock, { t: 0 }, { t: END, duration: END, ease: "none", onUpdate: () => frame(clock.t) }, 0);
+        frame(0);
+
+        window.__timelines["main"] = tl;
+        if (window.__hfForceTimelineRebind) window.__hfForceTimelineRebind();
+      }
+      Promise.all([600, 800, 900].map((w) => document.fonts.load(`${w} 40px Poppins`))).then(build);
+    </script>
+  </body>
+</html>
