@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Intro logo m — Médicis</title>
+    <script src="assets/vendor/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: #000; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: #000; }
+      #cam { position: absolute; inset: 0; transform-origin: 50% 54%; }
+      #art { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
+      #dust { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+      #vignette { position: absolute; inset: 0; pointer-events: none;
+        background: radial-gradient(70% 70% at 50% 52%, rgba(0,0,0,0) 45%, rgba(0,0,0,0.85) 100%); }
+      #flash { position: absolute; inset: 0; pointer-events: none; opacity: 0;
+        background: radial-gradient(40% 45% at 50% 52%, rgba(255,70,50,0.55) 0%, rgba(255,0,0,0.12) 45%, rgba(0,0,0,0) 75%); mix-blend-mode: screen; }
+      #black { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="5.0" data-width="1920" data-height="1080">
+      <div id="stage" class="clip" data-start="0" data-duration="5.0" data-track-index="0">
+        <div id="cam">
+          <canvas id="dust" width="1920" height="1080" aria-hidden="true"></canvas>
+          <svg id="art" data-layout-allow-overflow viewBox="0 0 1920 1080" aria-label="Logo m">
+            <defs>
+              <!-- tracé du « m » (repère 1932 px de l'image fournie) -->
+              <path id="mPath" d="M414,1445 L414,710 L561,710 L580,817 C622,744 702,692 805,692 C912,692 982,744 1014,817 C1056,744 1136,692 1245,692 C1408,692 1509,800 1509,985 L1509,1445 L1337,1445 L1337,1008 C1337,905 1290,847 1212,847 C1110,847 1048,935 1048,1080 L1048,1445 L875,1445 L875,1008 C875,905 830,847 752,847 C650,847 586,935 586,1095 L586,1445 Z"/>
+              <!-- révélation : trois piliers qui montent, puis les arches balayées de gauche à droite -->
+              <clipPath id="reveal">
+                <rect id="p1" x="400" y="1445" width="200" height="0"/>
+                <rect id="p2" x="860" y="1445" width="202" height="0"/>
+                <rect id="p3" x="1322" y="1445" width="202" height="0"/>
+                <rect id="arch" x="400" y="660" width="0" height="440"/>
+              </clipPath>
+              <linearGradient id="gRed" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#ff2a1a"/>
+                <stop offset="0.55" stop-color="#f20000"/>
+                <stop offset="1" stop-color="#b80000"/>
+              </linearGradient>
+              <linearGradient id="gGlint" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+                <stop offset="0.5" stop-color="#fff" stop-opacity="0.85"/>
+                <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+              </linearGradient>
+              <linearGradient id="gReflFade" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#fff" stop-opacity="0.32"/>
+                <stop offset="0.5" stop-color="#fff" stop-opacity="0"/>
+              </linearGradient>
+              <mask id="reflMask" maskUnits="userSpaceOnUse" x="0" y="0" width="1932" height="2400">
+                <rect x="0" y="1445" width="1932" height="760" fill="url(#gReflFade)"/>
+              </mask>
+              <clipPath id="mClip"><use href="#mPath"/></clipPath>
+              <filter id="bloom" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="38"/></filter>
+              <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+              <radialGradient id="gFloor" cx="0.5" cy="0.5" r="0.5">
+                <stop offset="0" stop-color="#ff1a0a" stop-opacity="0.9"/>
+                <stop offset="1" stop-color="#ff1a0a" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+
+            <g id="logo" transform="translate(960,560) scale(0.56) translate(-961.5,-1068.5)">
+              <!-- ligne d'horizon / sol -->
+              <rect id="floorGlow" x="-200" y="1415" width="2332" height="60" fill="url(#gFloor)" opacity="0"/>
+              <rect id="floor" x="961" y="1443" width="0" height="4" fill="#ff3b2b" opacity="0"/>
+
+              <!-- reflet au sol -->
+              <g mask="url(#reflMask)">
+                <g transform="translate(0,2890) scale(1,-1)">
+                  <use href="#mPath" fill="#f20000" clip-path="url(#reveal)"/>
+                </g>
+              </g>
+
+              <!-- halo -->
+              <use id="halo" href="#mPath" fill="#ff1400" filter="url(#bloom)" opacity="0" clip-path="url(#reveal)"/>
+
+              <!-- faisceaux laser qui tracent les piliers -->
+              <g id="lasers" filter="url(#soft)">
+                <rect class="lz" x="494" y="1445" width="12" height="0" fill="#ff6a50"/>
+                <rect class="lz" x="955" y="1445" width="12" height="0" fill="#ff6a50"/>
+                <rect class="lz" x="1417" y="1445" width="12" height="0" fill="#ff6a50"/>
+              </g>
+              <g id="laserCores">
+                <rect class="lc" x="498" y="1445" width="4" height="0" fill="#fff"/>
+                <rect class="lc" x="959" y="1445" width="4" height="0" fill="#fff"/>
+                <rect class="lc" x="1421" y="1445" width="4" height="0" fill="#fff"/>
+              </g>
+
+              <!-- le logo -->
+              <use href="#mPath" fill="url(#gRed)" clip-path="url(#reveal)"/>
+
+              <!-- tête lumineuse de chaque pilier en construction -->
+              <g id="heads" filter="url(#soft)">
+                <rect class="hd" x="400" y="1435" width="200" height="14" fill="#ffd2c8" opacity="0"/>
+                <rect class="hd" x="860" y="1435" width="202" height="14" fill="#ffd2c8" opacity="0"/>
+                <rect class="hd" x="1322" y="1435" width="202" height="14" fill="#ffd2c8" opacity="0"/>
+                <rect id="archHead" x="392" y="660" width="16" height="440" fill="#ffd2c8" opacity="0" clip-path="url(#mClip)"/>
+              </g>
+
+              <!-- reflet de lumière qui traverse le logo -->
+              <g clip-path="url(#mClip)">
+                <rect id="glint" x="100" y="600" width="260" height="1000" fill="url(#gGlint)" opacity="0.55" transform="skewX(-18)"/>
+              </g>
+            </g>
+          </svg>
+          <div id="vignette"></div>
+          <div id="flash"></div>
+        </div>
+        <div id="black"></div>
+      </div>
+      <audio id="sfx" src="assets/audio/son.wav" data-start="0" data-duration="5.0" data-track-index="1" data-volume="1"></audio>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      (function () {
+        const END = 5.0;
+        const $ = (s) => document.querySelector(s);
+        const $$ = (s) => Array.from(document.querySelectorAll(s));
+        const tl = gsap.timeline({ paused: true });
+
+        // ── poussière en suspension (déterministe) ──
+        const cv = $("#dust"), ctx = cv.getContext("2d");
+        let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+        const motes = Array.from({ length: 90 }, () => ({ x: rnd() * 1920, y: rnd() * 1080, r: 0.6 + rnd() * 1.8, v: 6 + rnd() * 18, a: 0.08 + rnd() * 0.25, ph: rnd() * 6.28 }));
+        const light = { v: 0 };
+        function dust(t) {
+          ctx.clearRect(0, 0, 1920, 1080);
+          for (const m of motes) {
+            const y = ((m.y - m.v * t) % 1080 + 1080) % 1080;
+            const x = m.x + Math.sin(t * 0.8 + m.ph) * 12;
+            const d = Math.hypot(x - 960, y - 560) / 900;
+            const a = m.a * (0.35 + light.v * Math.max(0, 1 - d));
+            ctx.fillStyle = `rgba(255,${120 + 60 * light.v | 0},${100 | 0},${a})`;
+            ctx.beginPath(); ctx.arc(x, y, m.r, 0, 6.283); ctx.fill();
+          }
+        }
+
+        // ── 0,15 s : la ligne de sol s'ouvre depuis le centre ──
+        tl.to("#floor", { attr: { x: 300, width: 1322 }, opacity: 1, duration: 0.7, ease: "power3.out" }, 0.15);
+        tl.to("#floorGlow", { opacity: 0.35, duration: 0.7, ease: "power2.out" }, 0.15);
+
+        // ── 0,45 s : trois faisceaux jaillissent du sol ──
+        const stagger = [0, 0.14, 0.28];
+        $$(".lz").forEach((el, i) => tl.to(el, { attr: { y: 690, height: 755 }, duration: 0.42, ease: "power4.out" }, 0.45 + stagger[i]));
+        $$(".lc").forEach((el, i) => tl.to(el, { attr: { y: 690, height: 755 }, duration: 0.42, ease: "power4.out" }, 0.45 + stagger[i]));
+
+        // ── 0,95 s : les piliers montent comme des tours en construction ──
+        const tops = [700, 1000, 1000];
+        ["#p1", "#p2", "#p3"].forEach((id, i) => {
+          const t0 = 0.95 + stagger[i] * 0.8, dur = 0.62;
+          tl.to(id, { attr: { y: tops[i], height: 1445 - tops[i] + 4 }, duration: dur, ease: "power3.inOut" }, t0);
+          const hd = $$(".hd")[i];
+          tl.to(hd, { opacity: 1, duration: 0.1 }, t0);
+          tl.to(hd, { attr: { y: tops[i] - 7 }, duration: dur, ease: "power3.inOut" }, t0);
+          tl.to(hd, { opacity: 0, duration: 0.25 }, t0 + dur - 0.05);
+        });
+        tl.to(".lz, .lc", { opacity: 0, duration: 0.5, ease: "power2.in" }, 1.25);
+
+        // ── 1,75 s : les arches se referment de gauche à droite ──
+        tl.to("#arch", { attr: { width: 1130 }, duration: 0.5, ease: "power2.inOut" }, 1.75);
+        tl.set("#archHead", { opacity: 1 }, 1.75);
+        tl.to("#archHead", { attr: { x: 1515 }, duration: 0.5, ease: "power2.inOut" }, 1.75);
+        tl.to("#archHead", { opacity: 0, duration: 0.12 }, 2.2);
+
+        // ── 2,25 s : impact — le logo s'allume ──
+        const HIT = 2.25;
+        tl.fromTo("#halo", { opacity: 0 }, { opacity: 0.95, duration: 0.08, ease: "none" }, HIT);
+        tl.to("#halo", { opacity: 0.28, duration: 1.2, ease: "power2.out" }, HIT + 0.08);
+        tl.fromTo("#flash", { opacity: 0 }, { opacity: 1, duration: 0.06, ease: "none" }, HIT);
+        tl.to("#flash", { opacity: 0, duration: 0.9, ease: "power2.out" }, HIT + 0.06);
+        tl.to(light, { v: 1, duration: 0.1 }, HIT);
+        tl.to(light, { v: 0.35, duration: 1.5, ease: "power2.out" }, HIT + 0.1);
+        tl.to("#floorGlow", { opacity: 0.8, duration: 0.08 }, HIT);
+        tl.to("#floorGlow", { opacity: 0.3, duration: 1.2, ease: "power2.out" }, HIT + 0.08);
+        tl.fromTo("#cam", { scale: 1 }, { scale: 1.045, duration: 0.09, ease: "power2.out" }, HIT);
+        tl.to("#cam", { scale: 1.02, duration: 0.6, ease: "power3.out" }, HIT + 0.09);
+
+        // ── 2,75 s : un reflet traverse le logo ──
+        tl.fromTo("#glint", { attr: { x: 300 } }, { attr: { x: 2050 }, duration: 0.85, ease: "power2.inOut" }, 2.75);
+
+        // ── lente poussée caméra jusqu'à la fin, puis fondu au noir ──
+        tl.to("#cam", { scale: 1.09, duration: END - (HIT + 0.7), ease: "sine.inOut" }, HIT + 0.7);
+        tl.to("#black", { opacity: 1, duration: 0.55, ease: "power2.in" }, END - 0.6);
+
+        const clock = { t: 0 };
+        tl.fromTo(clock, { t: 0 }, { t: END, duration: END, ease: "none", onUpdate: () => dust(clock.t) }, 0);
+        dust(0);
+
+        window.__timelines["main"] = tl;
+        if (window.__hfForceTimelineRebind) window.__hfForceTimelineRebind();
+      })();
+    </script>
+  </body>
+</html>
