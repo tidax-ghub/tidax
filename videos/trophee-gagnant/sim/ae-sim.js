@@ -135,7 +135,7 @@
   }
   function render(comp, t, base) {
     const out = cv(comp.width, comp.height);
-    if (base) { out.fillStyle = "#000"; out.fillRect(0, 0, comp.width, comp.height); }
+    if (base) { out.fillStyle = "#000"; out.fillRect(0, 0, comp.width, comp.height); if (window.BG) { out.imageSmoothingQuality = 'high'; out.drawImage(BG, 0, 0, comp.width, comp.height); } }
     for (const l of comp.L) {
       if (!l.enabled || l.kind === "null" || t < l.inPoint || t >= l.outPoint) continue;
       const op = l.property("ADBE Transform Group").property("ADBE Opacity").at(t) / 100; if (op <= 0) continue;
@@ -177,7 +177,7 @@
   const comps = [];
   const items = { addComp: (n, w, h, pa, d, f) => { const c = new Comp(n, w, h, d, f); comps.push(c); return c; }, addFolder: (name) => ({ name }) };
   // photo factice (mire) pour tester le recadrage
-  const importFile = (o) => { const [w, h] = o.f, g = cv(w, h); for (let y = 0; y < h; y += 100) for (let x = 0; x < w; x += 100) { g.fillStyle = (x + y) % 200 ? '#e8a' : '#48c'; g.fillRect(x, y, 100, 100); } g.fillStyle = '#fff'; g.beginPath(); g.arc(w / 2, h / 2, 200, 0, 7); g.fill(); return { name: 'photo', width: w, height: h, img: g }; };
+  const importFile = (o) => { if (window.PHOTO) { const g = cv(PHOTO.width, PHOTO.height); g.drawImage(PHOTO, 0, 0); return { name: 'photo', width: PHOTO.width, height: PHOTO.height, img: g }; } const [w, h] = o.f, g = cv(w, h); for (let y = 0; y < h; y += 100) for (let x = 0; x < w; x += 100) { g.fillStyle = (x + y) % 200 ? '#e8a' : '#48c'; g.fillRect(x, y, 100, 100); } g.fillStyle = '#fff'; g.beginPath(); g.arc(w / 2, h / 2, 200, 0, 7); g.fill(); return { name: 'photo', width: w, height: h, img: g }; };
   window.sim = { comps, render, alerts: [] };
   const Any = () => { const o = { preferredSize: {}, add: () => Any() }; return o; }; // dialogue ScriptUI factice
   window.runJsx = (code, data) => {

@@ -16,9 +16,11 @@ page.on("pageerror", (e) => console.error("PAGE", e));
 await page.setContent(`<style>${font(400, "Poppins_400Regular.ttf")}${font(500, "Poppins_500Medium.ttf")}</style>`);
 await page.evaluate(() => Promise.all([document.fonts.load("400 20px Poppins"), document.fonts.load("500 20px Poppins")]));
 await page.addScriptTag({ path: path.join(root, "sim/ae-sim.js") });
+// BG=scène.png PHOTO=portrait.png : maquette d'incrustation avec de vraies images
+for (const k of ["BG", "PHOTO"]) if (process.env[k]) await page.evaluate(async ([k, u]) => { const i = new Image(); i.src = u; await i.decode(); window[k] = i; }, [k, "data:image/png;base64," + fs.readFileSync(process.env[k]).toString("base64")]);
 const code = fs.readFileSync(path.join(root, "dist/Medicis-Trophee.jsx"), "utf8");
 const base = { nom: "Camille Durand", agence: "Agence de Lyon", chiffre: "22", legende: "contacts pour une VB", photo: null };
-const jobs = [["4x5", "Félicitations"], ["16x9", "Gagnant"]].filter((j) => !only || j[0] === only);
+const jobs = [["4x5", "Félicitations"], ["16x9", "Gagnant"], ["incrustation", "Félicitations"]].filter((j) => !only || j[0] === only);
 for (const [f, titre] of jobs) {
   const data = process.env.DATA ? JSON.parse(process.env.DATA) : {};
   const info = await page.evaluate(([code, d]) => {
