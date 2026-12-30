@@ -52,6 +52,7 @@
     "ADBE Ramp": [["pt", [0, 0]], ["c", [0, 0, 0]], ["pt", [0, 0]], ["c", [1, 1, 1]], [1, 1], [1, 0], [1, 0]],
     "ADBE Fill": [[1, 0], ["c", [1, 0, 0]], [1, 0], [1, 0], [1, 1], [1, 0], [1, 0]],
     "ADBE Tint": [["c", [0, 0, 0]], ["c", [1, 1, 1]], [1, 100]],
+    "ADBE Gaussian Blur 2": [[1, 0], [1, 1], [1, 0]],
     "ADBE Slider Control": [[1, 0]], "ADBE Checkbox Control": [[1, 0]], "ADBE Color Control": [["c", [1, 0, 0]]],
   };
   const effFac = {};
@@ -67,11 +68,11 @@
   const TextDoc = { resetCharStyle() {} };
 
   const meas = document.createElement("canvas").getContext("2d");
-  const WEIGHT = { "Poppins-Regular": 400, "Poppins-Medium": 500 };
+  const WEIGHT = { "Poppins-Regular": 400, "Poppins-Medium": 500, "Poppins-SemiBold": 600, "Poppins-Bold": 700 };
   function setFont(ctx, d) { if (!WEIGHT[d.font]) throw Error("police " + d.font); ctx.font = `${WEIGHT[d.font]} ${d.fontSize}px Poppins`; ctx.fontKerning = "normal"; }
   function glyphs(d) { // positions avec crénage + approche
     setFont(meas, d); const s = [...d.text], tr = (d.tracking / 1000) * d.fontSize, xs = s.map((_, i) => meas.measureText(s.slice(0, i + 1).join("")).width - meas.measureText(s[i]).width + i * tr);
-    const w = meas.measureText(d.text).width + (s.length - 1) * tr, off = d.justification === "R" ? -w : -w / 2;
+    const w = meas.measureText(d.text).width + (s.length - 1) * tr, off = d.justification === "R" ? -w : d.justification === "L" ? 0 : -w / 2;
     return { s, xs: xs.map((x) => x + off), w };
   }
 
@@ -135,17 +136,19 @@
   }
   function render(comp, t, base) {
     const out = cv(comp.width, comp.height);
-    if (base) { out.fillStyle = "#000"; out.fillRect(0, 0, comp.width, comp.height); if (window.BG) { out.imageSmoothingQuality = 'high'; out.drawImage(BG, 0, 0, comp.width, comp.height); } }
+    if (base) { out.fillStyle = "#000"; out.fillRect(0, 0, comp.width, comp.height); }
     for (const l of comp.L) {
       if (!l.enabled || l.kind === "null" || t < l.inPoint || t >= l.outPoint) continue;
       const op = l.property("ADBE Transform Group").property("ADBE Opacity").at(t) / 100; if (op <= 0) continue;
       const o = cv(comp.width, comp.height), fx = l.property("ADBE Effect Parade").ch, ms = l.property("ADBE Mask Parade").ch;
       o.imageSmoothingQuality = "high"; o.setTransform(matrix(l, t));
       let feather = 0;
-      if (ms.length) { const clip = new Path2D(); for (const m of ms) { pathOf(m.property("ADBE Mask Shape").at(t), clip); feather = m.property("ADBE Mask Feather").at(t)[0]; }
+      if (ms.length) { const clip = new Path2D(); for (const m of ms) { if (m.maskMode === 2) { o.clip(pathOf(m.property("ADBE Mask Shape").at(t))); continue; } pathOf(m.property("ADBE Mask Shape").at(t), clip); feather = m.property("ADBE Mask Feather").at(t)[0]; }
         if (!feather) o.clip(clip); else l._clip = clip; }
       const fill = fx.find((e) => e.matchName === "ADBE Fill"), fc = fill && rgb(fill.property(2).at(t));
-      if (l.kind === "solid") {
+      if (l.adjustmentLayer) { // flou gaussien de tout ce qui est dessous, limité au masque
+        o.filter = `blur(${fx[0].property(1).at(t) * 0.4}px)`; o.drawImage(out.canvas, 0, 0); o.filter = "none";
+      } else if (l.kind === "solid") {
         const r = fx.find((e) => e.matchName === "ADBE Ramp"); o.fillStyle = r ? ramp(o, r, t) : fc || "#000";
         if (feather) { o.filter = `blur(${feather / 3}px)`; o.fill(l._clip); o.filter = "none"; } else o.fillRect(0, 0, l.width, l.height);
       } else if (l.kind === "comp") {
@@ -177,15 +180,16 @@
   const comps = [];
   const items = { addComp: (n, w, h, pa, d, f) => { const c = new Comp(n, w, h, d, f); comps.push(c); return c; }, addFolder: (name) => ({ name }) };
   // photo factice (mire) pour tester le recadrage
-  const importFile = (o) => { if (window.PHOTO) { const g = cv(PHOTO.width, PHOTO.height); g.drawImage(PHOTO, 0, 0); return { name: 'photo', width: PHOTO.width, height: PHOTO.height, img: g }; } const [w, h] = o.f, g = cv(w, h); for (let y = 0; y < h; y += 100) for (let x = 0; x < w; x += 100) { g.fillStyle = (x + y) % 200 ? '#e8a' : '#48c'; g.fillRect(x, y, 100, 100); } g.fillStyle = '#fff'; g.beginPath(); g.arc(w / 2, h / 2, 200, 0, 7); g.fill(); return { name: 'photo', width: w, height: h, img: g }; };
+  const asItem = (i) => { const g = cv(i.width, i.height); g.drawImage(i, 0, 0); return { name: 'media', width: i.width, height: i.height, img: g }; };
+  const importFile = (o) => { if (o.f === 'SCENE') return asItem(BG); if (window.PHOTO) { const g = cv(PHOTO.width, PHOTO.height); g.drawImage(PHOTO, 0, 0); return { name: 'photo', width: PHOTO.width, height: PHOTO.height, img: g }; } const [w, h] = o.f, g = cv(w, h); for (let y = 0; y < h; y += 100) for (let x = 0; x < w; x += 100) { g.fillStyle = (x + y) % 200 ? '#e8a' : '#48c'; g.fillRect(x, y, 100, 100); } g.fillStyle = '#fff'; g.beginPath(); g.arc(w / 2, h / 2, 200, 0, 7); g.fill(); return { name: 'photo', width: w, height: h, img: g }; };
   window.sim = { comps, render, alerts: [] };
   const Any = () => { const o = { preferredSize: {}, add: () => Any() }; return o; }; // dialogue ScriptUI factice
   window.runJsx = (code, data) => {
     const env = {
       $: { global: { MEDICIS_TROPHEE: data } }, alert: (m) => sim.alerts.push(m), app: { project: { items, importFile, bitsPerChannel: 8 }, beginUndoGroup() {}, endUndoGroup() {} },
       Shape: class { }, KeyframeEase: class { constructor(s, i) { if (i < 0.1 || i > 100) throw Error("influence"); this.speed = s; this.influence = i; } },
-      KeyframeInterpolationType: { BEZIER: 1 }, PropertyValueType: PVT, MaskMode: { ADD: 1 }, BlendingMode: { SCREEN: "screen", MULTIPLY: "multiply", ADD: "lighter" },
-      ParagraphJustification: { RIGHT_JUSTIFY: "R", CENTER_JUSTIFY: "C" },
+      KeyframeInterpolationType: { BEZIER: 1 }, PropertyValueType: PVT, MaskMode: { ADD: 1, INTERSECT: 2 }, BlendingMode: { SCREEN: "screen", MULTIPLY: "multiply", ADD: "lighter" },
+      ParagraphJustification: { RIGHT_JUSTIFY: "R", CENTER_JUSTIFY: "C", LEFT_JUSTIFY: "L" },
       Window: class { constructor() { return { add: (type, b, txt) => mk(txt), show: () => 1 }; } }, File: {}, ImportOptions: class { constructor(f) { this.f = f; } },
     };
     const mk = (text) => ({ text, value: false, preferredSize: {}, add: (ty, b, tx) => mk(tx) });

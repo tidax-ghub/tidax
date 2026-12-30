@@ -15,12 +15,13 @@ MODIFIER ENSUITE
 - Photo en couleur : décocher « Photo en noir et blanc » sur le calque RÉGLAGES.
 - Gagnant suivant : relancer le script, un nouveau dossier est créé.
 
-INCRUSTER SUR UNE VIDÉO OU UNE IMAGE
-- Cocher le format « Incrustation 1920 x 1080 (fond transparent) ».
-- Glisser la composition « TROPHÉE incrustation » au-dessus de la scène, en mode Normal et à 100 %.
-- Le sujet de la scène doit se trouver dans la moitié droite.
-- Voile trop fort ou trop léger : opacité du calque « Voile (lisibilité) » ; largeur du fondu : contour progressif de son masque ;
-  couleur : « Couleur voile » sur le calque RÉGLAGES.
-- Export pour un autre logiciel : QuickTime ProRes 4444, couches « RVB + Alpha ».
+BANDEAU À INCRUSTER SUR UNE VIDÉO OU UNE IMAGE (1920 x 1080)
+- Dans la fenêtre du script, choisir la « Scène du bandeau » : elle est placée sous le bandeau,
+  et la plaque bleu nuit floute ce qui se trouve derrière elle (verre dépoli).
+- Sans scène, le fond est transparent : la plaque reste translucide, mais sans flou.
+  Export pour un autre logiciel : QuickTime ProRes 4444, couches « RVB + Alpha ».
+- Transparence de la plaque : opacité du calque « Plaque ». Intensité du flou : calque « Verre dépoli (flou) ».
+- Halos derrière le logo et le bandeau : opacité des calques « Voile logo » et « Voile bandeau ».
+- La légende est répartie sur deux lignes, modifiables séparément.
 
 L'animation dure 8 s à 30 i/s ; la dernière seconde est fixe pour faciliter le montage.

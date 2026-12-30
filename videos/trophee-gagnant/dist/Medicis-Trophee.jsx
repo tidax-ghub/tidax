@@ -62,25 +62,15 @@
         }
     };
 
-    // Incrustation sur une video ou une image : fond transparent, pas de carte.
-    // Un voile bleu nuit fondu a gauche assure la lisibilite ; la droite reste libre.
-    FORMATS.incrustation = {
-        w: 1920, h: 1080, incruste: true,
-        voile: { x: 850, fondu: 520, couleur: [0.020, 0.070, 0.165], op: 94 },
-        photo: { x: 470, y: 494, c: 500 },
-        logo: { x: 92, y: 74, l: 240 },
-        perf: { x: 848, y: 146, corps: 104, leg: 29, max: 400, dy: 46 },
-        titre: { y: 822, max: 756, ech: 92 },
-        nom: { y: 924, corps: 54, max: 760 },
-        agence: { y: 980, corps: 31, max: 760 },
-        bandes: [
-            { x: 384, y: 236, sens: 1, ep: 92, op: 26, t: 0.00 },
-            { x: 742, y: 330, sens: 1, ep: 92, op: 36, t: 0.12 },
-            { x: 640, y: 34, sens: 1, ep: 92, op: 16, t: 0.24 },
-            { x: 330, y: 610, sens: 1, ep: 92, op: 22, t: 0.10 },
-            { x: 206, y: 980, sens: 1, ep: 92, op: 32, t: 0.20 },
-            { x: 330, y: 780, sens: -1, ep: 92, op: 22, t: 0.16 }
-        ]
+    // Bandeau a incruster sur une scene (image ou video), facon habillage TV.
+    // x1..x4 = bords verticaux : photo | plaque translucide | bloc performance.
+    var BANDEAU = {
+        w: 1920, h: 1080,
+        x1: 70, x2: 358, x3: 870, x4: 1096, y1: 724, y2: 1012, r: 34,
+        logo: { x: 84, y: 66, l: 262 },
+        nuit: [0.020, 0.062, 0.145],
+        titre: { y: 821, corps: 25 }, nom: { y: 889, corps: 60 }, agence: { y: 939, corps: 29 },
+        chiffre: { y: 875, corps: 108 }, legende: { y: 925, corps: 26, pas: 33 }
     };
 
     // ------------------------------------------------------------------ saisie
@@ -124,8 +114,18 @@
         var gf = w.add("group");
         var a = gf.add("checkbox", undefined, "Portrait 1080 x 1350");
         var b = gf.add("checkbox", undefined, "Paysage 1920 x 1080");
-        var gi = w.add("group");
-        var inc = gi.add("checkbox", undefined, "Incrustation 1920 x 1080 (fond transparent)");
+        var c = gf.add("checkbox", undefined, "Bandeau \u00e0 incruster");
+        var gs = w.add("group");
+        var ls = gs.add("statictext", undefined, "Sc\u00e8ne du bandeau");
+        ls.preferredSize.width = 150;
+        var bs = gs.add("button", undefined, "Choisir...");
+        var ns = gs.add("statictext", undefined, "aucune (fond transparent)");
+        ns.preferredSize.width = 210;
+        var scene = null;
+        bs.onClick = function () {
+            var f = File.openDialog("Image ou vid\u00e9o de fond");
+            if (f) { scene = f; ns.text = decodeURI(f.name); c.value = true; }
+        };
         a.value = true;
         b.value = true;
         var ga = w.add("group");
@@ -136,9 +136,9 @@
         var formats = [];
         if (a.value) { formats.push("4x5"); }
         if (b.value) { formats.push("16x9"); }
-        if (inc.value) { formats.push("incrustation"); }
+        if (c.value) { formats.push("bandeau"); }
         return {
-            titre: titre.text, nom: nom.text, agence: agence.text,
+            scene: scene, titre: titre.text, nom: nom.text, agence: agence.text,
             chiffre: chiffre.text, legende: legende.text, photo: photo, formats: formats
         };
     }
@@ -224,6 +224,16 @@
         return trace([[x1, y1], [x2, y1], [x2, y2], [x1, y2]]);
     }
 
+    // Rectangle a coins arrondis : rg = rayon a gauche, rd = rayon a droite.
+    function plaque(x1, y1, x2, y2, rg, rd) {
+        var a = rg * 0.5523, b = rd * 0.5523;
+        return trace(
+            [[x1 + rg, y1], [x2 - rd, y1], [x2, y1 + rd], [x2, y2 - rd], [x2 - rd, y2], [x1 + rg, y2], [x1, y2 - rg], [x1, y1 + rg]],
+            [[-a, 0], [0, 0], [0, -b], [0, 0], [b, 0], [0, 0], [0, a], [0, 0]],
+            [[0, 0], [b, 0], [0, 0], [0, b], [0, 0], [-a, 0], [0, 0], [0, -a]]
+        );
+    }
+
     function masque(calque, forme) {
         var m = calque.property("ADBE Mask Parade").addProperty("ADBE Mask Atom");
         m.maskMode = MaskMode.ADD;
@@ -257,7 +267,8 @@
         d.applyFill = true;
         d.fillColor = o.couleur;
         d.tracking = o.approche || 0;
-        d.justification = o.droite ? ParagraphJustification.RIGHT_JUSTIFY : ParagraphJustification.CENTER_JUSTIFY;
+        d.justification = o.droite ? ParagraphJustification.RIGHT_JUSTIFY :
+            (o.gauche ? ParagraphJustification.LEFT_JUSTIFY : ParagraphJustification.CENTER_JUSTIFY);
         p.setValue(d);
         tr(l, "Anchor Point").setValue([0, 0]);
         tr(l, "Position").setValue([o.x, o.y]);
@@ -329,9 +340,6 @@
         tr(l, "Scale").expression =
             "var z = effect(\"Zoom\")(1);\n" +
             "var s = Math.max(thisComp.width / thisLayer.width, thisComp.height / thisLayer.height);\n[s * z, s * z]";
-        var o = solide(c, "Ombre basse", COTE, COTE);
-        degrade(o, [700, 760], [1, 1, 1], [700, 1400], [0.10, 0.11, 0.15], 1);
-        o.blendingMode = BlendingMode.MULTIPLY;
         // Reflet de lumiere qui traverse la photo apres son apparition.
         var r = solide(c, "Reflet", 260, 3000);
         var m = masque(r, rect(80, -200, 180, 3200));
@@ -344,20 +352,50 @@
         return c;
     }
 
+    // Formats pleins : la photo s'assombrit en bas pour la lisibilite du grand titre.
+    function photoOmbree(photo, d, dossier) {
+        var c = app.project.items.addComp("Photo + ombre \u2013 " + d.nom, COTE, COTE, 1, DUR, FPS);
+        c.parentFolder = dossier;
+        c.layers.add(photo);
+        var o = solide(c, "Ombre basse", COTE, COTE);
+        degrade(o, [700, 760], [1, 1, 1], [700, 1400], [0.10, 0.11, 0.15], 1);
+        o.blendingMode = BlendingMode.MULTIPLY;
+        return c;
+    }
+
+    // Photo devoilee par des volets diagonaux, comme le decor.
+    function poserPhoto(comp, photo, x, y, cote, noir, t) {
+        var p = comp.layers.add(photo), n = 6, q = 0.70710678, i;
+        p.name = "PHOTO";
+        tr(p, "Position").setValue([x, y]);
+        tr(p, "Scale").setValue([cote / COTE * 100, cote / COTE * 100]);
+        reglerEffet(p, "ADBE Tint", [[1, noir], [2, [1, 1, 1]]])
+            .property("ADBE Tint-0003").expression =
+            "thisComp.layer(\"R\u00c9GLAGES\").effect(\"Photo en noir et blanc\")(1) * 100";
+        var ordre = [2, 0, 4, 1, 5, 3], diag = COTE / q, ep = diag / n;
+        function pt(u, v) { return [(u + v) * q, (u - v) * q]; }
+        for (i = 0; i < n; i++) {
+            // v = distance a la diagonale ; u = avancee le long de la diagonale
+            var v = -diag / 2 + ep * (i + 0.5), a = pt(-500, v), b0 = pt(-480, v), b1 = pt(diag + ep, v);
+            var m = masque(p), t0 = t + ordre[i] * 0.09;
+            m.name = "Volet " + (i + 1);
+            cles(m.property("ADBE Mask Shape"), [
+                [t0, gelule(a[0], a[1], b0[0], b0[1], ep + 6)],
+                [t0 + 1.25, gelule(a[0], a[1], b1[0], b1[1], ep + 6)]
+            ], 22, 80);
+        }
+        return p;
+    }
+
     // ------------------------------------------------------------------ composition
     function bande(comp, f, b, i, parent) {
         var L = 2300, e = b.ep, l = solide(comp, "Bande " + (i + 1), L, e);
         masque(l, gelule(e / 2, e / 2, L - e / 2, e / 2, e));
         // la pointe arrondie est a droite du calque (sens 1) ou a gauche (sens -1)
         var tip = b.sens > 0 ? L : 0, loin = b.sens > 0 ? L - 900 : 900;
-        if (f.incruste) {
-            // vraie transparence : un degrade vers le noir se verrait sur la scene
-            lierCouleur(l, "Couleur bandes");
-        } else {
-            var g = degrade(l, [tip, e / 2], C.bleu, [loin, e / 2], [0, 0, 0], 1);
-            g.property("ADBE Ramp-0002").expression = "thisComp.layer(\"R\u00c9GLAGES\").effect(\"Couleur bandes\")(1)";
-            l.blendingMode = BlendingMode.SCREEN;
-        }
+        var g = degrade(l, [tip, e / 2], C.bleu, [loin, e / 2], [0, 0, 0], 1);
+        g.property("ADBE Ramp-0002").expression = "thisComp.layer(\"R\u00c9GLAGES\").effect(\"Couleur bandes\")(1)";
+        l.blendingMode = BlendingMode.SCREEN;
         tr(l, "Anchor Point").setValue([tip, e / 2]);
         tr(l, "Rotate Z").setValue(45);
         tr(l, "Opacity").setValue(b.op);
@@ -395,6 +433,173 @@
         cles(tr(l, "Position"), [[0.5, [f.logo.x - 36, f.logo.y - 36]], [1.7, [f.logo.x, f.logo.y]]], 10, 90);
     }
 
+    function reglages(comp, couleurs) {
+        var reg = comp.layers.addNull(DUR), i;
+        reg.name = "R\u00c9GLAGES";
+        for (i = 0; i < couleurs.length; i++) {
+            effet(reg, "ADBE Color Control", couleurs[i][0]).property("ADBE Color Control-0001").setValue(couleurs[i][1]);
+        }
+        effet(reg, "ADBE Checkbox Control", "Photo en noir et blanc").property("ADBE Checkbox Control-0001").setValue(1);
+        return reg;
+    }
+
+    // Panneau Objets graphiques essentiels : tous les champs au meme endroit.
+    function exposer(comp, reg, titre, textes, couleurs) {
+        var i, fx = reg.property("ADBE Effect Parade");
+        reg.moveToBeginning();
+        reg.enabled = false;
+        try {
+            comp.motionGraphicsTemplateName = titre;
+            for (i = 0; i < textes.length; i++) {
+                textes[i][0].property("ADBE Text Properties").property("ADBE Text Document")
+                    .addToMotionGraphicsTemplateAs(comp, textes[i][1]);
+            }
+            fx.property("Photo en noir et blanc").property("ADBE Checkbox Control-0001")
+                .addToMotionGraphicsTemplateAs(comp, "Photo en noir et blanc");
+            for (i = 0; i < couleurs.length; i++) {
+                fx.property(couleurs[i]).property("ADBE Color Control-0001").addToMotionGraphicsTemplateAs(comp, couleurs[i]);
+            }
+        } catch (err) { /* version sans ce panneau : les calques restent modifiables */ }
+    }
+
+    function capitales(t) {
+        var a = "\u00e0\u00e2\u00e4\u00e7\u00e9\u00e8\u00ea\u00eb\u00ee\u00ef\u00f4\u00f6\u00f9\u00fb\u00fc\u0153", b = "\u00c0\u00c2\u00c4\u00c7\u00c9\u00c8\u00ca\u00cb\u00ce\u00cf\u00d4\u00d6\u00d9\u00db\u00dc\u0152", r = "", i, k;
+        for (i = 0; i < t.length; i++) {
+            k = a.indexOf(t.charAt(i));
+            r += k < 0 ? t.charAt(i).toUpperCase() : b.charAt(k);
+        }
+        return r;
+    }
+
+    // Coupe la legende en deux lignes a l'espace qui raccourcit le plus la ligne longue.
+    function deuxLignes(t) {
+        var i, m, best = t.length, k = -1;
+        for (i = 1; i < t.length - 1; i++) {
+            m = Math.max(i, t.length - i - 1);
+            if (t.charAt(i) === " " && m < best) { best = m; k = i; }
+        }
+        return (k < 0 || t.length < 14) ? [t] : [t.substring(0, k), t.substring(k + 1)];
+    }
+
+    // Aplat aux dimensions de la composition, lie a une couleur des REGLAGES.
+    function aplat(comp, nom, reglage, opacite) {
+        var l = solide(comp, nom, comp.width, comp.height);
+        lierCouleur(l, reglage);
+        tr(l, "Opacity").setValue(opacite);
+        return l;
+    }
+
+    // Halo bleu nuit tres fondu : pose le logo et le bandeau dans la scene, sans cadre.
+    function voile(comp, nom, reglage, x1, y1, x2, y2, fondu, op) {
+        var l = solide(comp, nom, comp.width, comp.height);
+        lierCouleur(l, reglage);
+        masque(l, rect(x1, y1, x2, y2)).property("ADBE Mask Feather").setValue([fondu, fondu]);
+        cles(tr(l, "Opacity"), [[0, 0], [1.1, op]], 20, 70);
+    }
+
+    function construireBandeau(d, photo, dossier) {
+        var f = BANDEAU, i, l, m, T1 = 0.95, T2 = 1.55;
+        var comp = app.project.items.addComp("TROPH\u00c9E bandeau \u2013 " + d.nom, f.w, f.h, 1, DUR, FPS);
+        comp.parentFolder = dossier;
+        comp.bgColor = [0, 0, 0];
+        comp.motionBlur = true;
+        comp.shutterAngle = 180;
+        var reg = reglages(comp, [["Couleur accent", C.jaune], ["Couleur bandes", C.bleu],
+            ["Couleur agence", C.ciel], ["Couleur nuit", f.nuit]]);
+
+        if (d.scene) {
+            var src = app.project.importFile(new ImportOptions(d.scene));
+            src.parentFolder = dossier;
+            l = comp.layers.add(src);
+            l.name = "SC\u00c8NE (image ou vid\u00e9o)";
+            l.startTime = 0;
+            if (l.outPoint > DUR || !src.duration) { l.outPoint = DUR; }
+            tr(l, "Scale").expression =
+                "var s = Math.max(thisComp.width / thisLayer.width, thisComp.height / thisLayer.height) * 100;\n[s, s]";
+        }
+
+        voile(comp, "Voile logo", "Couleur bandes", -900, -900, 520, 190, 560, 78);
+        voile(comp, "Voile bandeau", "Couleur nuit", -500, 800, 1000, 1700, 460, 66);
+
+        // Verre depoli : ce calque d'effets floute la scene sous la plaque.
+        function ouvrir(calque) {
+            cles(masque(calque).property("ADBE Mask Shape"), [
+                [T1, rect(f.x2 - 3, f.y1, f.x2 - 1, f.y2)],
+                [T1 + 1.0, rect(f.x2 - 3, f.y1, f.x3 + 1, f.y2)]
+            ], 15, 85);
+        }
+        var flou = solide(comp, "Verre d\u00e9poli (flou)", f.w, f.h);
+        flou.adjustmentLayer = true;
+        reglerEffet(flou, "ADBE Gaussian Blur 2", [[1, 60], [3, 1]]);
+        ouvrir(flou);
+        ouvrir(aplat(comp, "Plaque", "Couleur nuit", 74));
+
+        // Bandes diagonales translucides, contenues dans la plaque.
+        var B = [[600, 816, 26, 0], [806, 846, 36, 0.12], [500, 966, 22, 0.2], [880, 744, 24, 0.28]];
+        for (i = 0; i < B.length; i++) {
+            l = aplat(comp, "Bande " + (i + 1), "Couleur bandes", B[i][2]);
+            m = masque(l);
+            cles(m.property("ADBE Mask Shape"), [
+                [T1 + B[i][3], gelule(B[i][0] - 1300, B[i][1] - 1300, B[i][0] - 620, B[i][1] - 620, 62)],
+                [T1 + B[i][3] + 1.7, gelule(B[i][0] - 1300, B[i][1] - 1300, B[i][0], B[i][1], 62)]
+            ], 10, 88);
+            masque(l, rect(f.x2 - 3, f.y1, f.x3 + 1, f.y2)).maskMode = MaskMode.INTERSECT;
+        }
+
+        // Photo a gauche, coins gauches arrondis.
+        var cote = f.x2 - f.x1, k = COTE / cote;
+        var p = poserPhoto(comp, photo, f.x1 + cote / 2, f.y1 + cote / 2, cote, f.nuit, 0.25);
+        m = masque(p, plaque(0, 0, COTE, COTE, f.r * k, 1));
+        m.name = "Coins arrondis";
+        m.maskMode = MaskMode.INTERSECT;
+
+        // Bloc performance.
+        l = aplat(comp, "Bloc performance", "Couleur accent", 100);
+        cles(masque(l).property("ADBE Mask Shape"), [
+            [T2, plaque(f.x3, f.y1, f.x3 + 3, f.y2, 1, 1)],
+            [T2 + 0.95, plaque(f.x3, f.y1, f.x4, f.y2, 1, f.r)]
+        ], 15, 85);
+        l.inPoint = T2;
+
+        dessinerLogo(comp, f);
+
+        var gx = f.x2 + 48, large = f.x3 - gx - 40, cx = (f.x3 + f.x4) / 2, lb = f.x4 - f.x3 - 40;
+        var titre = texte(comp, "TITRE (F\u00e9licitations / Gagnant)", capitales(d.titre), {
+            police: "Poppins-SemiBold", corps: f.titre.corps, couleur: C.jaune, approche: 180,
+            gauche: true, x: gx, y: f.titre.y, max: large });
+        montee(titre, f.titre.corps, 1.55, 1.2);
+        lierCouleur(titre, "Couleur accent");
+        var nom = texte(comp, "PR\u00c9NOM NOM", d.nom, {
+            police: "Poppins-SemiBold", corps: f.nom.corps, couleur: C.blanc, approche: -15,
+            gauche: true, x: gx - 3, y: f.nom.y, max: large });
+        montee(nom, f.nom.corps, 1.75, 1.3);
+        var agence = texte(comp, "AGENCE (ville)", d.agence, {
+            police: "Poppins-Regular", corps: f.agence.corps, couleur: C.ciel,
+            gauche: true, x: gx, y: f.agence.y, max: large });
+        montee(agence, f.agence.corps, 2.0, 1.2);
+        lierCouleur(agence, "Couleur agence");
+
+        var champs = [[titre, "Titre"], [nom, "Pr\u00e9nom Nom"], [agence, "Agence (ville)"]];
+        var chiffre = texte(comp, "PERFORMANCE \u2013 chiffre", d.chiffre, {
+            police: "Poppins-Bold", corps: f.chiffre.corps, couleur: f.nuit, approche: -30,
+            x: cx, y: f.chiffre.y, max: lb });
+        montee(chiffre, f.chiffre.corps, 2.15, 1.0);
+        lierCouleur(chiffre, "Couleur nuit");
+        champs.push([chiffre, "Performance : chiffre"]);
+        var lignes = deuxLignes(d.legende);
+        for (i = 0; i < lignes.length; i++) {
+            l = texte(comp, "PERFORMANCE \u2013 l\u00e9gende " + (i + 1), lignes[i], {
+                police: "Poppins-Medium", corps: f.legende.corps, couleur: f.nuit,
+                x: cx, y: f.legende.y + i * f.legende.pas, max: lb });
+            montee(l, f.legende.corps, 2.4 + i * 0.15, 1.0);
+            lierCouleur(l, "Couleur nuit");
+            champs.push([l, "Performance : l\u00e9gende " + (i + 1)]);
+        }
+        exposer(comp, reg, "M\u00e9dicis \u2013 Troph\u00e9e bandeau", champs,
+            ["Couleur accent", "Couleur bandes", "Couleur agence", "Couleur nuit"]);
+        return comp;
+    }
+
     function construire(cle, d, photo, dossier) {
         var f = FORMATS[cle], i;
         var comp = app.project.items.addComp("TROPH\u00c9E " + cle + " \u2013 " + d.nom, f.w, f.h, 1, DUR, FPS);
@@ -404,25 +609,10 @@
         comp.shutterAngle = 180;
 
         // Calque de reglages : change une couleur, tout suit.
-        var reg = comp.layers.addNull(DUR);
-        reg.name = "R\u00c9GLAGES";
-        effet(reg, "ADBE Color Control", "Couleur accent").property("ADBE Color Control-0001").setValue(C.jaune);
-        effet(reg, "ADBE Color Control", "Couleur bandes").property("ADBE Color Control-0001").setValue(C.bleu);
-        effet(reg, "ADBE Color Control", "Couleur agence").property("ADBE Color Control-0001").setValue(C.ciel);
-        effet(reg, "ADBE Checkbox Control", "Photo en noir et blanc").property("ADBE Checkbox Control-0001").setValue(1);
+        var reg = reglages(comp, [["Couleur accent", C.jaune], ["Couleur bandes", C.bleu], ["Couleur agence", C.ciel]]);
 
-        var fond;
-        if (f.incruste) {
-            effet(reg, "ADBE Color Control", "Couleur voile").property("ADBE Color Control-0001").setValue(f.voile.couleur);
-            fond = solide(comp, "Voile (lisibilit\u00e9)", f.w, f.h);
-            var mv = masque(fond, rect(-1500, -1500, f.voile.x, f.h + 1500));
-            mv.property("ADBE Mask Feather").setValue([f.voile.fondu, 0]);
-            lierCouleur(fond, "Couleur voile");
-            cles(tr(fond, "Opacity"), [[0, 0], [1.2, f.voile.op]], 20, 70);
-        } else {
-            fond = solide(comp, "Fond", f.w, f.h);
-            degrade(fond, [f.photo.x, f.photo.y], [0.030, 0.055, 0.115], [f.photo.x, f.photo.y + f.h * 0.62], C.noir, 2);
-        }
+        var fond = solide(comp, "Fond", f.w, f.h);
+        degrade(fond, [f.photo.x, f.photo.y], [0.030, 0.055, 0.115], [f.photo.x, f.photo.y + f.h * 0.62], C.noir, 2);
 
         var der = comp.layers.addNull(DUR);
         der.name = "D\u00e9rive des bandes";
@@ -431,31 +621,10 @@
         for (i = 0; i < f.bandes.length; i++) { bande(comp, f, f.bandes[i], i, der); }
         cles(tr(der, "Position"), [[0, [0, 0]], [STILL, [26, 26]]], 20, 60);
 
-        // Photo : devoilee par des bandes diagonales, comme le decor.
-        var p = comp.layers.add(photo), n = 6, q = 0.70710678;
-        p.name = "PHOTO (double-clic pour la changer)";
-        tr(p, "Position").setValue([f.photo.x, f.photo.y]);
-        tr(p, "Scale").setValue([f.photo.c / COTE * 100, f.photo.c / COTE * 100]);
-        reglerEffet(p, "ADBE Tint", [[1, f.incruste ? [0.020, 0.060, 0.135] : [0.012, 0.018, 0.035]], [2, [1, 1, 1]]])
-            .property("ADBE Tint-0003").expression =
-            "thisComp.layer(\"R\u00c9GLAGES\").effect(\"Photo en noir et blanc\")(1) * 100";
-        var ordre = [2, 0, 4, 1, 5, 3], diag = COTE / q, ep = diag / n;
-        function pt(u, v) { return [(u + v) * q, (u - v) * q]; }
-        for (i = 0; i < n; i++) {
-            // v = distance a la diagonale ; u = avancee le long de la diagonale
-            var v = -diag / 2 + ep * (i + 0.5), a = pt(-500, v), b0 = pt(-480, v), b1 = pt(diag + ep, v);
-            var m = masque(p), t0 = 0.75 + ordre[i] * 0.09;
-            m.name = "Volet " + (i + 1);
-            cles(m.property("ADBE Mask Shape"), [
-                [t0, gelule(a[0], a[1], b0[0], b0[1], ep + 6)],
-                [t0 + 1.25, gelule(a[0], a[1], b1[0], b1[1], ep + 6)]
-            ], 22, 80);
-        }
+        poserPhoto(comp, photo, f.photo.x, f.photo.y, f.photo.c, [0.012, 0.018, 0.035], 0.75);
 
-        if (!f.incruste) {
         trait(comp, "Trait accent", f.photo.x - f.photo.c * 0.30, f.photo.y + f.photo.c * 0.24, 620, 16, "Couleur accent", 0.35, 1.25);
         trait(comp, "Trait bleu", f.photo.x + f.photo.c * 0.34, f.photo.y - f.photo.c * 0.20, 820, 40, "Couleur bandes", 0.5, 1.35);
-        }
 
         dessinerLogo(comp, f);
 
@@ -471,43 +640,24 @@
 
         var agence = texte(comp, "AGENCE (ville)", d.agence, {
             police: "Poppins-Regular", corps: f.agence.corps, couleur: C.ciel, approche: 10,
-            x: f.photo.x, y: f.agence.y, max: f.agence.max });
+            x: f.w / 2, y: f.agence.y, max: f.agence.max });
         montee(agence, f.agence.corps, 2.6, 1.3);
         lierCouleur(agence, "Couleur agence");
         var nom = texte(comp, "PR\u00c9NOM NOM", d.nom, {
             police: "Poppins-Medium", corps: f.nom.corps, couleur: C.blanc, approche: -10,
-            x: f.photo.x, y: f.nom.y, max: f.nom.max });
+            x: f.w / 2, y: f.nom.y, max: f.nom.max });
         montee(nom, f.nom.corps, 2.3, 1.4);
 
         var titre = texte(comp, "TITRE (F\u00e9licitations / Gagnant)", d.titre, {
             police: "Poppins-Medium", corps: 200, couleur: C.jaune, approche: -40,
-            x: f.photo.x, y: f.titre.y, max: f.titre.max, ech: f.titre.ech });
+            x: f.w / 2, y: f.titre.y, max: f.titre.max, ech: f.titre.ech });
         montee(titre, 200, 1.45, 1.6);
         lierCouleur(titre, "Couleur accent");
 
-        reg.moveToBeginning();
-        reg.enabled = false;
-
-        // Panneau Objets graphiques essentiels : tous les champs au meme endroit.
-        try {
-            var expose = function (l, libelle) {
-                l.property("ADBE Text Properties").property("ADBE Text Document").addToMotionGraphicsTemplateAs(comp, libelle);
-            };
-            var regle = function (nomEffet, sous) {
-                reg.property("ADBE Effect Parade").property(nomEffet).property(sous).addToMotionGraphicsTemplateAs(comp, nomEffet);
-            };
-            comp.motionGraphicsTemplateName = "M\u00e9dicis \u2013 Troph\u00e9e " + cle;
-            expose(titre, "Titre");
-            expose(nom, "Pr\u00e9nom Nom");
-            expose(agence, "Agence (ville)");
-            expose(perfN, "Performance : chiffre");
-            expose(perfL, "Performance : l\u00e9gende");
-            regle("Photo en noir et blanc", "ADBE Checkbox Control-0001");
-            regle("Couleur accent", "ADBE Color Control-0001");
-            regle("Couleur bandes", "ADBE Color Control-0001");
-            regle("Couleur agence", "ADBE Color Control-0001");
-            if (f.incruste) { regle("Couleur voile", "ADBE Color Control-0001"); }
-        } catch (err) { /* version sans ce panneau : les calques restent modifiables */ }
+        exposer(comp, reg, "M\u00e9dicis \u2013 Troph\u00e9e " + cle, [
+            [titre, "Titre"], [nom, "Pr\u00e9nom Nom"], [agence, "Agence (ville)"],
+            [perfN, "Performance : chiffre"], [perfL, "Performance : l\u00e9gende"]
+        ], ["Couleur accent", "Couleur bandes", "Couleur agence"]);
         return comp;
     }
 
@@ -520,9 +670,14 @@
     try {
         app.project.bitsPerChannel = 16;
         var dossier = app.project.items.addFolder("Troph\u00e9e \u2013 " + d.nom);
-        var photo = compPhoto(d, dossier), i, premiere = null, c;
+        var photo = compPhoto(d, dossier), i, premiere = null, c, ombree = null;
         for (i = 0; i < d.formats.length; i++) {
-            c = construire(d.formats[i], d, photo, dossier);
+            if (d.formats[i] === "bandeau") {
+                c = construireBandeau(d, photo, dossier);
+            } else {
+                ombree = ombree || photoOmbree(photo, d, dossier);
+                c = construire(d.formats[i], d, ombree, dossier);
+            }
             if (!premiere) { premiere = c; }
         }
         premiere.openInViewer();
