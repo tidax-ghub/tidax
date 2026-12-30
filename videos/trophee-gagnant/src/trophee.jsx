@@ -498,7 +498,7 @@
     }
 
     function construireBandeau(d, photo, dossier) {
-        var f = BANDEAU, i, l, m, T1 = 0.95, T2 = 1.55;
+        var f = BANDEAU, i, l, m, T1 = 0.95, T2 = 1.85;
         var comp = app.project.items.addComp("TROPHÉE bandeau – " + d.nom, f.w, f.h, 1, DUR, FPS);
         comp.parentFolder = dossier;
         comp.bgColor = [0, 0, 0];
@@ -527,6 +527,7 @@
                 [T1, rect(f.x2 - 3, f.y1, f.x2 - 1, f.y2)],
                 [T1 + 1.0, rect(f.x2 - 3, f.y1, f.x3 + 1, f.y2)]
             ], 15, 85);
+            calque.inPoint = T1;
         }
         var flou = solide(comp, "Verre dépoli (flou)", f.w, f.h);
         flou.adjustmentLayer = true;
@@ -583,7 +584,7 @@
         var chiffre = texte(comp, "PERFORMANCE – chiffre", d.chiffre, {
             police: "Poppins-Bold", corps: f.chiffre.corps, couleur: f.nuit, approche: -30,
             x: cx, y: f.chiffre.y, max: lb });
-        montee(chiffre, f.chiffre.corps, 2.15, 1.0);
+        montee(chiffre, f.chiffre.corps, 2.4, 1.0);
         lierCouleur(chiffre, "Couleur nuit");
         champs.push([chiffre, "Performance : chiffre"]);
         var lignes = deuxLignes(d.legende);
@@ -591,7 +592,7 @@
             l = texte(comp, "PERFORMANCE – légende " + (i + 1), lignes[i], {
                 police: "Poppins-Medium", corps: f.legende.corps, couleur: f.nuit,
                 x: cx, y: f.legende.y + i * f.legende.pas, max: lb });
-            montee(l, f.legende.corps, 2.4 + i * 0.15, 1.0);
+            montee(l, f.legende.corps, 2.65 + i * 0.15, 1.0);
             lierCouleur(l, "Couleur nuit");
             champs.push([l, "Performance : légende " + (i + 1)]);
         }
