@@ -12,9 +12,12 @@ MÉDICIS IMMOBILIER NEUF - BANDEAU TROPHÉE (After Effects 2020 ou plus récent)
 COTILLONS
 - Garder le dossier « cotillons » à côté du script : la case « Cotillons » les place automatiquement,
   avec l'explosion au moment où le nom apparaît. Le bandeau dure 12 s.
-- Pour les ajouter à un projet déjà fait : les deux vidéos (10 s, fond transparent) commencent à 1 s 22 images.
-  « Cotillons-arriere » juste au-dessus de la scène, sous le bandeau ; « Cotillons-avant » tout en haut.
-  Mode Normal, 100 %. Si After Effects demande l'interprétation de la couche alpha : « Directe ».
+- Ce sont deux séquences d'images PNG à fond transparent (300 images, 10 s à 30 i/s). Ne pas renommer les fichiers.
+- Pour les ajouter à un projet déjà fait :
+  1. Fichier > Importer > Fichier, choisir arriere_0000.png et cocher « Séquence PNG ». Idem pour avant_0000.png.
+  2. Clic droit sur chaque séquence > Interpréter un métrage > Principal : cadence 30, couche alpha « Directe ».
+  3. Les faire commencer à 1 s 22 images : « arriere » juste au-dessus de la scène, sous le bandeau ;
+     « avant » tout en haut. Mode Normal, 100 %.
 - Prolonger la composition et ses calques à 12 s pour ne pas couper la chute.
 
 MODIFIER ENSUITE

@@ -30,9 +30,9 @@
         chiffre: { y: 875, corps: 108 }, legende: { y: 925, corps: 26, pas: 33 }
     };
 
-    // Les videos de cotillons sont dans le dossier \u00ab cotillons \u00bb, a cote du script.
+    // Les images de cotillons (sequences PNG, 30 i/s) sont dans le dossier \u00ab cotillons \u00bb, a cote du script.
     function fichierCotillons(couche) {
-        var f = new File(new File($.fileName).parent.fsName + "/cotillons/Cotillons-" + couche + ".mov");
+        var f = new File(new File($.fileName).parent.fsName + "/cotillons/" + couche + "/" + couche + "_0000.png");
         return f.exists ? f : null;
     }
 
@@ -429,10 +429,26 @@
 
     // couche : "arriere" (sous le verre depoli du bandeau) ou "avant" (gros plans flous, au-dessus).
     function poserCotillons(comp, couche, dossier) {
-        var f = fichierCotillons(couche);
-        var src = f ? importer(f, "Cotillons", dossier) : null;
-        if (!src) { return; }
-        try { src.mainSource.alphaMode = AlphaMode.STRAIGHT; } catch (err) { /* deja interprete */ }
+        var f = fichierCotillons(couche), src;
+        if (!f) { return; }
+        try {
+            var o = new ImportOptions(f);
+            o.sequence = true;
+            o.forceAlphabetical = false;
+            src = app.project.importFile(o);
+            src.name = "Cotillons " + couche;
+            src.parentFolder = dossier;
+            src.mainSource.conformFrameRate = FPS;
+        } catch (err) {
+            avertissements.push("Cotillons : import impossible (" + err.toString() + ").");
+            return;
+        }
+        // Jamais de cotillons sur fond opaque : on previent au lieu de les poser.
+        if (!src.mainSource.hasAlpha) {
+            avertissements.push("Cotillons : After Effects ne voit pas la transparence de ces images. Ils n'ont pas \u00e9t\u00e9 ajout\u00e9s.");
+            return;
+        }
+        src.mainSource.alphaMode = AlphaMode.STRAIGHT;
         var l = comp.layers.add(src);
         l.name = "COTILLONS " + (couche === "avant" ? "premier plan" : "arri\u00e8re-plan");
         l.startTime = EXPLOSION;

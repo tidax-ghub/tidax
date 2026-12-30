@@ -39,51 +39,47 @@
   };
   const css = (c) => `rgb(${c.map(Math.round).join(",")})`;
 
-  // ctx : destination ; marge > 0 : version élargie servant de fond de couleur sous l'alpha
-  function dessiner(ctx, couche, t, marge = 0) {
+  function dessiner(ctx, couche, t) {
     for (const p of couche === "avant" ? avant : arriere) {
       const u = t - p.t0; if (u < 0) continue;
       const [x, y] = pos(p, u), d = p.ruban ? p.long : 40 * p.z;
       if (x < -d || x > W + d || y < -d || y > H + d) continue;
       const al = Math.min(1, u / 0.04) * Math.min(1, Math.max(0, (p.fin - t) / 0.7)); if (al <= 0) continue;
-      ctx.save(); ctx.globalAlpha = marge ? 1 : al; ctx.translate(x, y);
-      if (couche === "avant" && !marge) ctx.filter = `blur(${(1.2 + (p.z - 1.7) * 2.6).toFixed(2)}px)`;
+      ctx.save(); ctx.globalAlpha = al; ctx.translate(x, y);
+      if (couche === "avant") ctx.filter = `blur(${(1.2 + (p.z - 1.7) * 2.6).toFixed(2)}px)`;
       const ti = p.tilt + p.vt * (u + 0.5 * (1 - Math.exp(-2 * u))), ro = p.rot + p.vr * u;
       if (p.ruban) {
         ctx.rotate(ro * 0.35); const n = 64, larg = 9 * p.z, et = 1 - 0.65 * Math.exp(-1.6 * u);
         const P = (i) => { const q = i / n, a = q * p.tours * 6.283 + ti * 0.5; return [Math.sin(a) * 17 * p.z * (0.6 + 0.4 * q) + Math.sin(q * 3 + u * 1.7) * 12 * p.z, (q - 0.5) * p.long * et, Math.cos(a)]; };
         for (const face of [-1, 1]) for (let i = 0; i < n; i++) { const a = P(i), b = P(i + 1); if ((a[2] >= 0 ? 1 : -1) !== face) continue;
-          ctx.fillStyle = ctx.strokeStyle = css(teinte(p.c, face > 0 ? 0.82 + 0.28 * a[2] : 0.6 + 0.1 * a[2], p.z)); ctx.lineWidth = marge * 2 + 0.6; ctx.lineJoin = "round";
+          ctx.fillStyle = ctx.strokeStyle = css(teinte(p.c, face > 0 ? 0.82 + 0.28 * a[2] : 0.6 + 0.1 * a[2], p.z)); ctx.lineWidth = 0.6; ctx.lineJoin = "round";
           ctx.beginPath(); ctx.moveTo(a[0], a[1] - larg / 2); ctx.lineTo(b[0], b[1] - larg / 2); ctx.lineTo(b[0], b[1] + larg / 2); ctx.lineTo(a[0], a[1] + larg / 2); ctx.closePath(); ctx.fill(); ctx.stroke(); }
       } else {
         const ct = Math.cos(ti), st = Math.sin(ti), n = [-Math.sin(ro) * st, Math.cos(ro) * st, ct], dl = Math.abs(n[0] * L[0] + n[1] * L[1] + n[2] * L[2]);
         let lum = 0.64 + 0.42 * dl; if (ct < 0) lum *= 0.88; lum += 0.75 * Math.pow(dl, 26); // reflet bref face au soleil
-        ctx.rotate(ro); ctx.fillStyle = ctx.strokeStyle = css(teinte(p.c, lum, p.z)); ctx.lineWidth = marge * 2;
+        ctx.rotate(ro); ctx.fillStyle = ctx.strokeStyle = css(teinte(p.c, lum, p.z));
         const hh = Math.max(0.09, Math.abs(ct)), l = p.l / 2, h = p.h / 2; ctx.beginPath();
         if (p.forme === 0) { const g = p.h * 0.22 * st; ctx.moveTo(-l, -h * hh); ctx.quadraticCurveTo(0, -h * hh + g, l, -h * hh); ctx.lineTo(l, h * hh); ctx.quadraticCurveTo(0, h * hh + g, -l, h * hh); ctx.closePath(); }
         else if (p.forme === 1) ctx.ellipse(0, 0, h * 1.15, h * 1.15 * hh, 0, 0, 7);
         else { ctx.moveTo(-l * 0.95, -h * 0.5 * hh); ctx.lineTo(l * 0.95, -h * 0.5 * hh); ctx.lineTo(l * 0.95, h * 0.5 * hh); ctx.lineTo(-l * 0.95, h * 0.5 * hh); ctx.closePath(); }
-        ctx.fill(); if (marge) ctx.stroke();
+        ctx.fill();
       }
       ctx.restore();
     }
   }
 
-  // Image prête à exporter : couleur « directe » (non mêlée au noir) + alpha, avec flou de mouvement.
+  // Image PNG à fond réellement transparent, avec flou de mouvement (moyenne de N sous-images).
   const mk = () => { const c = document.createElement("canvas"); c.width = W; c.height = H; return c.getContext("2d", { willReadFrequently: true }); };
-  let A, F, O;
+  let A, O;
   function image(couche, t, N) {
-    A = A || mk(); F = F || mk(); O = O || mk();
-    const S = new Float32Array(W * H * 4);
-    F.fillStyle = "rgb(200,195,150)"; F.fillRect(0, 0, W, H);
+    A = A || mk(); O = O || mk();
+    const S = new Float32Array(W * H * 4), m = O.createImageData(W, H);
     for (let k = 0; k < N; k++) {
-      const q = t + ((k + 0.5) / N - 0.5) * (0.5 / 30); A.clearRect(0, 0, W, H); dessiner(A, couche, q); dessiner(F, couche, q, couche === "avant" ? 16 : 7);
+      A.clearRect(0, 0, W, H); dessiner(A, couche, t + ((k + 0.5) / N - 0.5) * (0.5 / 30));
       const D = A.getImageData(0, 0, W, H).data; for (let i = 0; i < S.length; i += 4) { const a = D[i + 3]; if (a) { S[i] += D[i] * a; S[i + 1] += D[i + 1] * a; S[i + 2] += D[i + 2] * a; S[i + 3] += a; } }
     }
-    const c = F.getImageData(0, 0, W, H), m = O.createImageData(W, H);
-    for (let i = 0; i < S.length; i += 4) { const a = S[i + 3]; if (a > 6 * N) for (let j = 0; j < 3; j++) c.data[i + j] = S[i + j] / a; m.data[i] = m.data[i + 1] = m.data[i + 2] = a / N; m.data[i + 3] = 255; }
-    F.putImageData(c, 0, 0); const col = F.canvas.toDataURL("image/jpeg", 0.98); O.putImageData(m, 0, 0);
-    return [col.split(",")[1], O.canvas.toDataURL("image/png").split(",")[1]];
+    for (let i = 0; i < S.length; i += 4) { const a = S[i + 3]; if (a) { for (let j = 0; j < 3; j++) m.data[i + j] = S[i + j] / a; m.data[i + 3] = a / N; } }
+    O.putImageData(m, 0, 0); return O.canvas.toDataURL("image/png").split(",")[1];
   }
   window.cotillons = { dessiner, image, DUREE, n: [arriere.length, avant.length] };
 })();
