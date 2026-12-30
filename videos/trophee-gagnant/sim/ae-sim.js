@@ -181,12 +181,12 @@
   const items = { addComp: (n, w, h, pa, d, f) => { const c = new Comp(n, w, h, d, f); comps.push(c); return c; }, addFolder: (name) => ({ name }) };
   // photo factice (mire) pour tester le recadrage
   const asItem = (i) => { const g = cv(i.width, i.height); g.drawImage(i, 0, 0); return { name: 'media', width: i.width, height: i.height, img: g }; };
-  const importFile = (o) => { if (o.f === 'SCENE') return asItem(BG); if (window.PHOTO) { const g = cv(PHOTO.width, PHOTO.height); g.drawImage(PHOTO, 0, 0); return { name: 'photo', width: PHOTO.width, height: PHOTO.height, img: g }; } const [w, h] = o.f, g = cv(w, h); for (let y = 0; y < h; y += 100) for (let x = 0; x < w; x += 100) { g.fillStyle = (x + y) % 200 ? '#e8a' : '#48c'; g.fillRect(x, y, 100, 100); } g.fillStyle = '#fff'; g.beginPath(); g.arc(w / 2, h / 2, 200, 0, 7); g.fill(); return { name: 'photo', width: w, height: h, img: g }; };
+  const importFile = (o) => { if (o.f === 'KO') throw Error('format'); if (o.f === 'SCENE') return asItem(BG); if (window.PHOTO) { const g = cv(PHOTO.width, PHOTO.height); g.drawImage(PHOTO, 0, 0); return { name: 'photo', width: PHOTO.width, height: PHOTO.height, img: g }; } const [w, h] = o.f, g = cv(w, h); for (let y = 0; y < h; y += 100) for (let x = 0; x < w; x += 100) { g.fillStyle = (x + y) % 200 ? '#e8a' : '#48c'; g.fillRect(x, y, 100, 100); } g.fillStyle = '#fff'; g.beginPath(); g.arc(w / 2, h / 2, 200, 0, 7); g.fill(); return { name: 'photo', width: w, height: h, img: g }; };
   window.sim = { comps, render, alerts: [] };
   const Any = () => { const o = { preferredSize: {}, add: () => Any() }; return o; }; // dialogue ScriptUI factice
   window.runJsx = (code, data) => {
     const env = {
-      $: { global: { MEDICIS_TROPHEE: data } }, alert: (m) => sim.alerts.push(m), app: { project: { items, importFile, bitsPerChannel: 8 }, beginUndoGroup() {}, endUndoGroup() {} },
+      $: { global: { MEDICIS_TROPHEE: data, MEDICIS_BANDEAU: data } }, alert: (m) => sim.alerts.push(m), app: { project: { items, importFile, bitsPerChannel: 8 }, beginUndoGroup() {}, endUndoGroup() {} },
       Shape: class { }, KeyframeEase: class { constructor(s, i) { if (i < 0.1 || i > 100) throw Error("influence"); this.speed = s; this.influence = i; } },
       KeyframeInterpolationType: { BEZIER: 1 }, PropertyValueType: PVT, MaskMode: { ADD: 1, INTERSECT: 2 }, BlendingMode: { SCREEN: "screen", MULTIPLY: "multiply", ADD: "lighter" },
       ParagraphJustification: { RIGHT_JUSTIFY: "R", CENTER_JUSTIFY: "C", LEFT_JUSTIFY: "L" },

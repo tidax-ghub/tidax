@@ -12,7 +12,7 @@ let pw; try { pw = createRequire(import.meta.url)("playwright"); } catch { pw = 
 const [, , only, times] = process.argv;
 const out = path.join(root, "renders"); fs.mkdirSync(out, { recursive: true });
 const font = (w, f) => `@font-face{font-family:Poppins;font-weight:${w};src:url(data:font/ttf;base64,${fs.readFileSync(path.join(root, "assets/fonts", f)).toString("base64")})}`;
-const code = fs.readFileSync(path.join(root, "dist/Medicis-Trophee.jsx"), "utf8");
+const code = fs.readFileSync(path.join(root, process.env.JSX || "dist/Medicis-Trophee.jsx"), "utf8");
 const base = { nom: "Camille Durand", agence: "Agence de Lyon", chiffre: "22", legende: "contacts pour une VB", photo: null };
 const FIXE = 211; // au-delà de 7 s, l'image ne bouge plus
 
@@ -26,10 +26,10 @@ async function ouvrir(f, titre) {
   for (const k of ["BG", "PHOTO"]) if (process.env[k]) await page.evaluate(async ([k, u]) => { const i = new Image(); i.src = u; await i.decode(); window[k] = i; }, [k, "data:image/png;base64," + fs.readFileSync(process.env[k]).toString("base64")]);
   const data = process.env.DATA ? JSON.parse(process.env.DATA) : {};
   const info = await page.evaluate(([code, d]) => {
-    runJsx(code, d); const c = sim.comps.find((c) => c.name.startsWith("TROPH")); window.C = c;
-    return { alerts: sim.alerts, egp: c && c.egp, w: c && c.width, h: c && c.height };
+    runJsx(code, d); const c = sim.comps.find((c) => /^(TROPH|BANDEAU)/.test(c.name)); window.C = c;
+    return { alerts: sim.alerts, comps: sim.comps.map((c) => c.name), egp: c && c.egp, w: c && c.width, h: c && c.height };
   }, [code, process.env.DIALOG ? null : { ...base, titre, formats: [f], ...data }]);
-  if (info.alerts.length) { console.error(info.alerts); process.exit(1); }
+  if (info.alerts.some((a) => !/^Bandeau créé[^\n]*$/.test(a)) && !process.env.ALERTES) { console.error(info.alerts); process.exit(1); }
   // flou de mouvement : moyenne de sous-images sur 180° d'obturateur, puis tramage léger
   await page.evaluate(() => {
     const n = 1 << 16, noise = new Float32Array(n); let s = 7; for (let i = 0; i < n; i++) { s = (s * 16807) % 2147483647; noise[i] = s / 2147483647 - 0.5; }

@@ -1,0 +1,20 @@
+MÉDICIS IMMOBILIER NEUF - BANDEAU TROPHÉE (After Effects 2020 ou plus récent)
+
+1. Installer les 4 polices du dossier « polices », puis relancer After Effects.
+2. Fichier > Scripts > Exécuter le fichier de script... et choisir Medicis-Bandeau-Trophee.jsx
+   La fenêtre doit s'appeler « Médicis – Bandeau trophée ». Sinon, c'est l'ancien script qui est lancé.
+3. Remplir les champs, choisir la photo et la scène (image ou vidéo de fond), puis « Créer le bandeau ».
+   Formats conseillés : JPG ou PNG pour les images, MP4 ou MOV pour la vidéo. Éviter WebP et HEIC.
+4. La composition « BANDEAU TROPHÉE – Prénom Nom » s'ouvre et un message confirme la création.
+   Elle est rangée dans le panneau Projet, dossier « Bandeau trophée – Prénom Nom ».
+5. Enregistrer le projet (.aep).
+
+MODIFIER ENSUITE
+- Textes et couleurs : panneau « Objets graphiques essentiels » (menu Fenêtre), ou double-clic sur les calques.
+- Photo : ouvrir la composition « PHOTO », sélectionner « PHOTO À REMPLACER », puis glisser la nouvelle photo
+  dessus depuis le panneau Projet en maintenant Alt (Option sur Mac).
+- Photo en couleur : décocher « Photo en noir et blanc » sur le calque RÉGLAGES.
+- Plaque plus ou moins transparente : opacité du calque « Plaque ».
+- Sans scène, le fond est transparent et la plaque ne floute rien.
+  Export avec transparence : QuickTime ProRes 4444, couches « RVB + Alpha ».
+- Gagnant suivant : relancer le script.

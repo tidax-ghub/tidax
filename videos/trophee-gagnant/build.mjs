@@ -44,10 +44,12 @@ for (const m of svg.matchAll(/<(path|rect) ([^>]*)\/>/g)) {
   if (at("transform")) d = svgpath(d).transform(at("transform")).toString();
   logo.push({ n: "Tracé " + (logo.length + 1), o: at("class") === "st0" ? 1 : 0, c: curves(d) });
 }
-let src = fs.readFileSync(path.join(here, "src/trophee.jsx"), "utf8");
-src = src.replace("/*__LOGO__*/null", JSON.stringify(logo).replace(/"(n|o|c)":/g, "$1:"));
-src = src.replace(/[^\x00-\x7f]/g, (c) => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"));
-parse(src, { ecmaVersion: 3 }); // ExtendScript = ES3
 fs.mkdirSync(path.join(here, "dist"), { recursive: true });
-fs.writeFileSync(path.join(here, "dist/Medicis-Trophee.jsx"), src);
-console.log("ok", (src.length / 1024).toFixed(0), "Ko,", logo.length, "tracés de logo");
+for (const [from, to] of [["trophee.jsx", "Medicis-Trophee.jsx"], ["bandeau.jsx", "Medicis-Bandeau-Trophee.jsx"]]) {
+  let src = fs.readFileSync(path.join(here, "src", from), "utf8");
+  src = src.replace("/*__LOGO__*/null", JSON.stringify(logo).replace(/"(n|o|c)":/g, "$1:"));
+  src = src.replace(/[^\x00-\x7f]/g, (c) => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"));
+  parse(src, { ecmaVersion: 3 }); // ExtendScript = ES3
+  fs.writeFileSync(path.join(here, "dist", to), src);
+  console.log("ok", to, (src.length / 1024).toFixed(0), "Ko");
+}
