@@ -1,0 +1,18 @@
+MÉDICIS IMMOBILIER NEUF - TROPHÉE DU GAGNANT (After Effects 2020 ou plus récent)
+
+1. Installer les polices du dossier « polices » (Poppins), puis relancer After Effects.
+2. Dans After Effects : Fichier > Scripts > Exécuter le fichier de script...
+   et choisir Medicis-Trophee.jsx
+3. Remplir la fenêtre (titre, nom, agence, performance, photo, formats), puis « Créer l'animation ».
+4. Enregistrer le projet (.aep).
+
+MODIFIER ENSUITE
+- Textes et couleurs : panneau « Objets graphiques essentiels » (Fenêtre), ou double-clic sur les calques.
+  Un texte trop long se réduit tout seul pour tenir dans l'image.
+- Photo : ouvrir la composition « PHOTO », sélectionner le calque « PHOTO À REMPLACER »,
+  puis glisser la nouvelle photo dessus depuis le panneau Projet en maintenant Alt (Option sur Mac).
+  Le recadrage est automatique. Déplacer le calque pour recentrer le visage ; curseur « Zoom » dans ses effets.
+- Photo en couleur : décocher « Photo en noir et blanc » sur le calque RÉGLAGES.
+- Gagnant suivant : relancer le script, un nouveau dossier est créé.
+
+L'animation dure 8 s à 30 i/s ; la dernière seconde est fixe pour faciliter le montage.

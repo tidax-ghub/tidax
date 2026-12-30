@@ -1,0 +1,7 @@
+{
+  "name": "trophee-gagnant",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node build.mjs", "preview": "node sim/render.mjs" },
+  "dependencies": { "acorn": "^8.0.0", "svgpath": "^2.6.0" }
+}
