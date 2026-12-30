@@ -5,8 +5,10 @@
 (function () {
     var LOGO = /*__LOGO__*/null;
 
-    var FPS = 30, DUR = 8;
-    // Tout est pose a STILL : la derniere seconde reste fixe (raccord montage).
+    var FPS = 30, DUR = 12;
+    // Les cotillons explosent quand le nom apparait (image 52).
+    var EXPLOSION = 52 / 30;
+    // Le bandeau est entierement pose a STILL ; les cotillons finissent de tomber ensuite.
     var STILL = 7;
 
     var C = {
@@ -27,6 +29,12 @@
         titre: { y: 821, corps: 25 }, nom: { y: 889, corps: 60 }, agence: { y: 939, corps: 29 },
         chiffre: { y: 875, corps: 108 }, legende: { y: 925, corps: 26, pas: 33 }
     };
+
+    // Les videos de cotillons sont dans le dossier « cotillons », a cote du script.
+    function fichierCotillons(couche) {
+        var f = new File(new File($.fileName).parent.fsName + "/cotillons/Cotillons-" + couche + ".mov");
+        return f.exists ? f : null;
+    }
 
     // ------------------------------------------------------------------ saisie
     function saisir() {
@@ -77,13 +85,20 @@
             var f = File.openDialog("Image ou vidéo de fond");
             if (f) { scene = f; ns.text = decodeURI(f.name); }
         };
+        var gc = w.add("group");
+        var lc = gc.add("statictext", undefined, "Cotillons");
+        lc.preferredSize.width = 150;
+        var trouves = fichierCotillons("arriere") !== null && fichierCotillons("avant") !== null;
+        var cc = gc.add("checkbox", undefined, trouves ? "explosion à l'apparition du nom" : "fichiers absents (dossier « cotillons »)");
+        cc.value = trouves;
+        cc.enabled = trouves;
         var ga = w.add("group");
         ga.alignment = "right";
         ga.add("button", undefined, "Annuler", { name: "cancel" });
         ga.add("button", undefined, "Créer le bandeau", { name: "ok" });
         if (w.show() !== 1) { return null; }
         return {
-            scene: scene, titre: titre.text, nom: nom.text, agence: agence.text,
+            cotillons: cc.value, scene: scene, titre: titre.text, nom: nom.text, agence: agence.text,
             chiffre: chiffre.text, legende: legende.text, photo: photo
         };
     }
@@ -412,6 +427,29 @@
         cles(tr(l, "Opacity"), [[0, 0], [1.1, op]], 20, 70);
     }
 
+    // couche : "arriere" (sous le verre depoli du bandeau) ou "avant" (gros plans flous, au-dessus).
+    function poserCotillons(comp, couche, dossier) {
+        var f = fichierCotillons(couche);
+        var src = f ? importer(f, "Cotillons", dossier) : null;
+        if (!src) { return; }
+        try { src.mainSource.alphaMode = AlphaMode.STRAIGHT; } catch (err) { /* deja interprete */ }
+        var l = comp.layers.add(src);
+        l.name = "COTILLONS " + (couche === "avant" ? "premier plan" : "arrière-plan");
+        l.startTime = EXPLOSION;
+    }
+
+    // Scene video plus courte que le bandeau : on fige sa derniere image.
+    function prolonger(l, src) {
+        try {
+            var fin = src.duration - src.frameDuration;
+            l.timeRemapEnabled = true;
+            var p = l.property("ADBE Time Remapping");
+            p.setValueAtTime(fin, fin);
+            p.removeKey(p.numKeys);
+            l.outPoint = DUR;
+        } catch (err) { /* la scene s'arrete simplement plus tot */ }
+    }
+
     function construireBandeau(d, photo, dossier) {
         var f = BANDEAU, i, l, m, T1 = 0.9, T2 = 1.8;
         var comp = app.project.items.addComp("BANDEAU TROPHÉE – " + d.nom, f.w, f.h, 1, DUR, FPS);
@@ -427,13 +465,15 @@
             l = comp.layers.add(src);
             l.name = "SCÈNE (image ou vidéo)";
             l.startTime = 0;
-            if (l.outPoint > DUR || !src.duration) { l.outPoint = DUR; }
+            if (!src.duration || src.duration >= DUR) { l.outPoint = DUR; } else { prolonger(l, src); }
             tr(l, "Scale").expression =
                 "var s = Math.max(thisComp.width / thisLayer.width, thisComp.height / thisLayer.height) * 100;\n[s, s]";
         }
 
         voile(comp, "Voile logo", "Couleur bandes", -900, -900, 520, 190, 560, 78);
         voile(comp, "Voile bandeau", "Couleur nuit", -500, 800, 1000, 1700, 460, 66);
+
+        if (d.cotillons) { poserCotillons(comp, "arriere", dossier); }
 
         // Verre depoli : ce calque d'effets floute la scene sous la plaque.
         function ouvrir(calque) {
@@ -510,6 +550,7 @@
             lierCouleur(l, "Couleur nuit");
             champs.push([l, "Performance : légende " + (i + 1)]);
         }
+        if (d.cotillons) { poserCotillons(comp, "avant", dossier); }
         exposer(comp, reg, "Médicis – Bandeau trophée", champs,
             ["Couleur accent", "Couleur bandes", "Couleur agence", "Couleur nuit"]);
         return comp;

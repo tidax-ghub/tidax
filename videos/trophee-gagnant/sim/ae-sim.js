@@ -138,7 +138,7 @@
     const out = cv(comp.width, comp.height);
     if (base) { out.fillStyle = "#000"; out.fillRect(0, 0, comp.width, comp.height); }
     for (const l of comp.L) {
-      if (!l.enabled || l.kind === "null" || t < l.inPoint || t >= l.outPoint) continue;
+      if (!l.enabled || l.kind === "null" || t < l.inPoint || t < l.startTime || t >= l.outPoint) continue;
       const op = l.property("ADBE Transform Group").property("ADBE Opacity").at(t) / 100; if (op <= 0) continue;
       const o = cv(comp.width, comp.height), fx = l.property("ADBE Effect Parade").ch, ms = l.property("ADBE Mask Parade").ch;
       o.imageSmoothingQuality = "high"; o.setTransform(matrix(l, t));
@@ -152,7 +152,7 @@
         const r = fx.find((e) => e.matchName === "ADBE Ramp"); o.fillStyle = r ? ramp(o, r, t) : fc || "#000";
         if (feather) { o.filter = `blur(${feather / 3}px)`; o.fill(l._clip); o.filter = "none"; } else o.fillRect(0, 0, l.width, l.height);
       } else if (l.kind === "comp") {
-        const s = l.source.img || render(l.source, t), ti = fx.find((e) => e.matchName === "ADBE Tint");
+        const im = l.source.img, s = typeof im === 'function' ? im(t - l.startTime) : im || render(l.source, t), ti = fx.find((e) => e.matchName === "ADBE Tint");
         if (ti) { const k = ti.property(3).at(t) / 100, b = ti.property(1).at(t), w = ti.property(2).at(t), g = cv(l.width, l.height);
           g.drawImage(s.canvas, 0, 0); const F = (op, c) => { g.globalCompositeOperation = op; g.fillStyle = c; g.fillRect(0, 0, l.width, l.height); };
           F("saturation", "#808080"); F("multiply", rgb(w.map((x, i) => x - b[i]))); F("lighter", rgb(b));
@@ -181,16 +181,16 @@
   const items = { addComp: (n, w, h, pa, d, f) => { const c = new Comp(n, w, h, d, f); comps.push(c); return c; }, addFolder: (name) => ({ name }) };
   // photo factice (mire) pour tester le recadrage
   const asItem = (i) => { const g = cv(i.width, i.height); g.drawImage(i, 0, 0); return { name: 'media', width: i.width, height: i.height, img: g }; };
-  const importFile = (o) => { if (o.f === 'KO') throw Error('format'); if (o.f === 'SCENE') return asItem(BG); if (window.PHOTO) { const g = cv(PHOTO.width, PHOTO.height); g.drawImage(PHOTO, 0, 0); return { name: 'photo', width: PHOTO.width, height: PHOTO.height, img: g }; } const [w, h] = o.f, g = cv(w, h); for (let y = 0; y < h; y += 100) for (let x = 0; x < w; x += 100) { g.fillStyle = (x + y) % 200 ? '#e8a' : '#48c'; g.fillRect(x, y, 100, 100); } g.fillStyle = '#fff'; g.beginPath(); g.arc(w / 2, h / 2, 200, 0, 7); g.fill(); return { name: 'photo', width: w, height: h, img: g }; };
+  const importFile = (o) => { if (o.f === 'KO') throw Error('format'); if (o.f.chemin) { const k = o.f.chemin.match(/Cotillons-(\w+)/)[1]; return { name: 'cotillons', width: 1920, height: 1080, duration: 10, mainSource: {}, img: (t) => { const g = cv(1920, 1080); cotillons.dessiner(g, k, t); return g; } }; } if (o.f === 'SCENE') return asItem(BG); if (window.PHOTO) { const g = cv(PHOTO.width, PHOTO.height); g.drawImage(PHOTO, 0, 0); return { name: 'photo', width: PHOTO.width, height: PHOTO.height, img: g }; } const [w, h] = o.f, g = cv(w, h); for (let y = 0; y < h; y += 100) for (let x = 0; x < w; x += 100) { g.fillStyle = (x + y) % 200 ? '#e8a' : '#48c'; g.fillRect(x, y, 100, 100); } g.fillStyle = '#fff'; g.beginPath(); g.arc(w / 2, h / 2, 200, 0, 7); g.fill(); return { name: 'photo', width: w, height: h, img: g }; };
   window.sim = { comps, render, alerts: [] };
   const Any = () => { const o = { preferredSize: {}, add: () => Any() }; return o; }; // dialogue ScriptUI factice
   window.runJsx = (code, data) => {
     const env = {
-      $: { global: { MEDICIS_TROPHEE: data, MEDICIS_BANDEAU: data } }, alert: (m) => sim.alerts.push(m), app: { project: { items, importFile, bitsPerChannel: 8 }, beginUndoGroup() {}, endUndoGroup() {} },
+      $: { fileName: '/x/y.jsx', global: { MEDICIS_TROPHEE: data, MEDICIS_BANDEAU: data } }, alert: (m) => sim.alerts.push(m), app: { project: { items, importFile, bitsPerChannel: 8 }, beginUndoGroup() {}, endUndoGroup() {} },
       Shape: class { }, KeyframeEase: class { constructor(s, i) { if (i < 0.1 || i > 100) throw Error("influence"); this.speed = s; this.influence = i; } },
       KeyframeInterpolationType: { BEZIER: 1 }, PropertyValueType: PVT, MaskMode: { ADD: 1, INTERSECT: 2 }, BlendingMode: { SCREEN: "screen", MULTIPLY: "multiply", ADD: "lighter" },
       ParagraphJustification: { RIGHT_JUSTIFY: "R", CENTER_JUSTIFY: "C", LEFT_JUSTIFY: "L" },
-      Window: class { constructor() { return { add: (type, b, txt) => mk(txt), show: () => 1 }; } }, File: {}, ImportOptions: class { constructor(f) { this.f = f; } },
+      Window: class { constructor() { return { add: (type, b, txt) => mk(txt), show: () => 1 }; } }, AlphaMode: { STRAIGHT: 1 }, File: class { constructor(p) { this.chemin = p; this.exists = true; this.parent = { fsName: '/x' }; } }, ImportOptions: class { constructor(f) { this.f = f; } },
     };
     const mk = (text) => ({ text, value: false, preferredSize: {}, add: (ty, b, tx) => mk(tx) });
     new Function(...Object.keys(env), code)(...Object.values(env));

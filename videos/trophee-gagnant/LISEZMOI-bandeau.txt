@@ -9,6 +9,14 @@ MÉDICIS IMMOBILIER NEUF - BANDEAU TROPHÉE (After Effects 2020 ou plus récent)
    Elle est rangée dans le panneau Projet, dossier « Bandeau trophée – Prénom Nom ».
 5. Enregistrer le projet (.aep).
 
+COTILLONS
+- Garder le dossier « cotillons » à côté du script : la case « Cotillons » les place automatiquement,
+  avec l'explosion au moment où le nom apparaît. Le bandeau dure 12 s.
+- Pour les ajouter à un projet déjà fait : les deux vidéos (10 s, fond transparent) commencent à 1 s 22 images.
+  « Cotillons-arriere » juste au-dessus de la scène, sous le bandeau ; « Cotillons-avant » tout en haut.
+  Mode Normal, 100 %. Si After Effects demande l'interprétation de la couche alpha : « Directe ».
+- Prolonger la composition et ses calques à 12 s pour ne pas couper la chute.
+
 MODIFIER ENSUITE
 - Textes et couleurs : panneau « Objets graphiques essentiels » (menu Fenêtre), ou double-clic sur les calques.
 - Photo : ouvrir la composition « PHOTO », sélectionner « PHOTO À REMPLACER », puis glisser la nouvelle photo
